@@ -1,5 +1,7 @@
 package com.github.jarva.arsadditions.common.item;
 
+import com.github.jarva.arsadditions.setup.registry.names.AddonItemNames;
+import com.github.jarva.arsadditions.setup.registry.AddonItemRegistry;
 import com.github.jarva.arsadditions.ArsAdditions;
 import com.github.jarva.arsadditions.common.advancement.Triggers;
 import com.github.jarva.arsadditions.server.util.LocateUtil;
@@ -17,22 +19,24 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
+import java.util.function.Consumer;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
-import java.util.List;
 
 public class ExplorationWarpScroll extends Item {
     public ExplorationWarpScroll() {
-        super(new Properties().stacksTo(1).rarity(Rarity.EPIC));
+        super(AddonItemRegistry.defaultItemProperties(AddonItemNames.EXPLORATION_WARP_SCROLL).stacksTo(1).rarity(Rarity.EPIC));
     }
 
     @Override
@@ -42,7 +46,7 @@ public class ExplorationWarpScroll extends Item {
 
     @Override
     public boolean onEntityItemUpdate(ItemStack stack, ItemEntity entity) {
-        if (!(entity.getCommandSenderWorld() instanceof ServerLevel serverLevel))
+        if (!(entity.level() instanceof ServerLevel serverLevel))
             return false;
 
         if (LocateUtil.isPending(stack)) {
@@ -68,50 +72,49 @@ public class ExplorationWarpScroll extends Item {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
-        if (!(level instanceof ServerLevel serverLevel)) return;
+    public void inventoryTick(ItemStack stack, ServerLevel serverLevel, Entity entity, @Nullable EquipmentSlot slot) {
         if (LocateUtil.isPending(stack)) {
             LocateUtil.resolveUUID(serverLevel, entity.position(), stack, entity);
         }
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
-        tooltipComponents.add(Component.translatable("tooltip.ars_additions.exploration_warp_scroll.desc"));
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        super.appendHoverText(stack, context, display, tooltipComponents, tooltipFlag);
+        tooltipComponents.accept(Component.translatable("tooltip.ars_additions.exploration_warp_scroll.desc"));
 
         if (LocateUtil.isPending(stack)) {
-            tooltipComponents.add(Component.translatable("tooltip.ars_additions.exploration_warp_scroll.locating"));
+            tooltipComponents.accept(Component.translatable("tooltip.ars_additions.exploration_warp_scroll.locating"));
         }
 
         if (tooltipFlag.hasShiftDown()) {
-            tooltipComponents.add(Component.translatable("tooltip.ars_additions.exploration_warp_scroll.use", Minecraft.getInstance().options.keyUse.getKey().getDisplayName()));
+            tooltipComponents.accept(Component.translatable("tooltip.ars_additions.exploration_warp_scroll.use", Minecraft.getInstance().options.keyUse.getKey().getDisplayName()));
         } else {
-            tooltipComponents.add(Component.translatable("tooltip.ars_nouveau.hold_shift", Minecraft.getInstance().options.keyShift.getKey().getDisplayName()));
+            tooltipComponents.accept(Component.translatable("tooltip.ars_nouveau.hold_shift", Minecraft.getInstance().options.keyShift.getKey().getDisplayName()));
         }
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
+    public InteractionResult use(Level level, Player player, InteractionHand usedHand) {
         ItemStack stack = player.getItemInHand(usedHand);
 
-        if (usedHand == InteractionHand.OFF_HAND) return new InteractionResultHolder<>(InteractionResult.SUCCESS, stack);
-        if (!(level instanceof ServerLevel serverLevel)) return new InteractionResultHolder<>(InteractionResult.SUCCESS, stack);
+        if (usedHand == InteractionHand.OFF_HAND) return InteractionResult.SUCCESS;
+        if (!(level instanceof ServerLevel serverLevel)) return InteractionResult.SUCCESS;
 
         WarpScrollData data = stack.getOrDefault(DataComponentRegistry.WARP_SCROLL, new WarpScrollData(null, null, null, true));
 
         if (LocateUtil.isPending(stack)) {
             PortUtil.sendMessageNoSpam(player, Component.translatable("tooltip.ars_additions.exploration_warp_scroll.locating"));
-            return new InteractionResultHolder<>(InteractionResult.SUCCESS, stack);
+            return InteractionResult.SUCCESS;
         }
 
         if (!data.isValid()) {
             PortUtil.sendMessageNoSpam(player, Component.translatable("tooltip.ars_additions.exploration_warp_scroll.locating"));
             LocateUtil.locateFromStack(serverLevel, player.position(), stack);
-            return new InteractionResultHolder<>(InteractionResult.SUCCESS, stack);
+            return InteractionResult.SUCCESS;
         } else {
             TeleportUtil.teleport(serverLevel, data, player, stack);
-            return InteractionResultHolder.success(stack);
+            return InteractionResult.SUCCESS;
         }
     }
 }

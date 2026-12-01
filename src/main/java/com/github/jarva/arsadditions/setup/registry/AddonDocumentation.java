@@ -21,7 +21,7 @@ import com.hollingsworth.arsnouveau.common.items.RitualTablet;
 import com.hollingsworth.arsnouveau.setup.registry.*;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
@@ -215,7 +215,7 @@ public class AddonDocumentation {
             return of(category, name, ArsAdditions.prefix(name));
         }
 
-        public static EntryBuilder of(DocCategory category, String name, ResourceLocation entryId) {
+        public static EntryBuilder of(DocCategory category, String name, Identifier entryId) {
             return new EntryBuilder(category, name.contains(".") ? name : Setup.root + ".page." + name, entryId);
         }
 
@@ -239,7 +239,7 @@ public class AddonDocumentation {
             return of(category, block.get().getDescriptionId(), BuiltInRegistries.BLOCK.getKey(block.get()));
         }
 
-        private EntryBuilder(DocCategory category, String name, ResourceLocation entryId) {
+        private EntryBuilder(DocCategory category, String name, Identifier entryId) {
             super(category, name.contains(".") ? name : Setup.root + ".page." + name, entryId);
         }
 

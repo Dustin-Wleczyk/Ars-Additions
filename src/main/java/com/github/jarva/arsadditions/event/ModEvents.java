@@ -34,7 +34,8 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ArmorItem;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
@@ -42,7 +43,7 @@ import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -57,7 +58,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 public class ModEvents {
-    @EventBusSubscriber(modid = ArsAdditions.MODID, bus = EventBusSubscriber.Bus.MOD)
+    @EventBusSubscriber(modid = ArsAdditions.MODID)
     public static class ServerModEvents {
         @SubscribeEvent
         public static void buildContents(BuildCreativeModeTabContentsEvent event) {
@@ -73,7 +74,7 @@ public class ModEvents {
         }
     }
 
-    @EventBusSubscriber(modid = ArsAdditions.MODID, bus = EventBusSubscriber.Bus.GAME)
+    @EventBusSubscriber(modid = ArsAdditions.MODID)
     public static class ServerForgeEvents {
         @SubscribeEvent
         public static void started(ServerStartedEvent _event) {
@@ -96,8 +97,8 @@ public class ModEvents {
         }
 
         @SubscribeEvent(priority = EventPriority.LOWEST)
-        public static void resourceLoadEvent(AddReloadListenerEvent event) {
-            event.addListener(new SimplePreparableReloadListener<>() {
+        public static void resourceLoadEvent(AddServerReloadListenersEvent event) {
+            event.addListener(ArsAdditions.prefix("reload_recipes"), new SimplePreparableReloadListener<>() {
                 @Override
                 protected Object prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
                     return null;
@@ -131,7 +132,7 @@ public class ModEvents {
             MinecraftServer server = event.getServer();
             if (server.getTickCount() % 20 != 0) return;
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                boolean isRuinedPortal = player.serverLevel().structureManager().getStructureWithPieceAt(player.blockPosition(), TagKey.create(Registries.STRUCTURE, ArsAdditions.prefix("ruined_portals"))).isValid();
+                boolean isRuinedPortal = player.level().structureManager().getStructureWithPieceAt(player.blockPosition(), TagKey.create(Registries.STRUCTURE, ArsAdditions.prefix("ruined_portals"))).isValid();
                 if (isRuinedPortal) {
                     Triggers.FIND_RUINED_PORTAL.get().trigger(player);
                 }
@@ -151,10 +152,12 @@ public class ModEvents {
             Boolean shouldOverride = is.getOrDefault(AddonDataComponentRegistry.OVERRIDE_PERKS, false);
             if (!shouldOverride) return;
 
-            if (!(is.getItem() instanceof ArmorItem armorItem)) return;
+            if (!is.is(ItemTags.ARMOR_ENCHANTABLE)) return;
+            var equippable = is.get(DataComponents.EQUIPPABLE);
+            if (equippable == null) return;
 
             @Nullable ArmorPerkHolder holder = is.get(DataComponentRegistry.ARMOR_PERKS);
-            EquipmentSlot slot = armorItem.getEquipmentSlot();
+            EquipmentSlot slot = equippable.slot();
             if (holder == null) return;
             ItemAttributeModifiers modifiers = ItemAttributeModifiers.builder().build();
             for (PerkInstance instance : holder.getPerkInstances(is)) {
@@ -187,7 +190,8 @@ public class ModEvents {
 
             if (player.level().isClientSide()) return;
 
-            for (ItemStack armor : player.getArmorSlots()) {
+            for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
+                ItemStack armor = player.getItemBySlot(slot);
                 Boolean shouldOverride = armor.getOrDefault(AddonDataComponentRegistry.OVERRIDE_PERKS, false);
                 if (!shouldOverride) continue;
 

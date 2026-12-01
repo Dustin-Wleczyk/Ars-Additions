@@ -42,7 +42,7 @@ public record LocationMarkData(GlobalPos pos) implements MarkData {
             direction = tileCaster.getFacingDirection();
         }
 
-        BlockHitResult bhr = new BlockHitResult(pos.pos().getCenter(), direction, pos.pos(), false);
+        BlockHitResult bhr = new BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos.pos()), direction, pos.pos(), false);
         resolver.onResolveEffect(caster.level(), bhr);
         UnstableReliquary.damage(this, reliquary, caster);
         return CastResolveType.SUCCESS;

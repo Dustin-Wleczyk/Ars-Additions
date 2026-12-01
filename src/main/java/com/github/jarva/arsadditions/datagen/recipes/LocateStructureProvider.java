@@ -9,6 +9,8 @@
     import com.hollingsworth.arsnouveau.common.datagen.StructureTagProvider;
     import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
     import com.mojang.serialization.JsonOps;
+import com.hollingsworth.arsnouveau.common.datagen.ModDatagen;
+import net.minecraft.world.item.crafting.Recipe;
     import net.minecraft.core.registries.Registries;
     import net.minecraft.data.CachedOutput;
     import net.minecraft.data.DataGenerator;
@@ -35,7 +37,7 @@ public class LocateStructureProvider extends SimpleDataProvider {
         addEntries();
         for (LocateStructureRecipe recipe : recipes) {
             Path path = getRecipePath(output, recipe.getId().getPath());
-            LocateStructureRecipe.CODEC.encodeStart(JsonOps.INSTANCE, recipe).result().ifPresent(json -> {
+            Recipe.DIRECT_CODEC.encodeStart(ModDatagen.registries.join().createSerializationContext(JsonOps.INSTANCE), recipe).result().ifPresent(json -> {
                 saveStable(pOutput, json, path);
             });
         }

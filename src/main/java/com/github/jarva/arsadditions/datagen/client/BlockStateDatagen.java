@@ -1,5 +1,6 @@
 package com.github.jarva.arsadditions.datagen.client;
 
+import com.geckolib.renderer.internal.GeckolibItemSpecialRenderer;
 import com.github.jarva.arsadditions.ArsAdditions;
 import com.github.jarva.arsadditions.setup.registry.AddonBlockRegistry;
 import com.github.jarva.arsadditions.setup.registry.AddonItemRegistry;
@@ -8,203 +9,144 @@ import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.registry.GlyphRegistry;
 import com.hollingsworth.arsnouveau.api.registry.PerkRegistry;
 import com.hollingsworth.arsnouveau.api.registry.RitualRegistry;
-import com.hollingsworth.arsnouveau.common.block.SconceBlock;
 import com.hollingsworth.arsnouveau.common.items.Glyph;
 import com.hollingsworth.arsnouveau.common.items.PerkItem;
 import com.hollingsworth.arsnouveau.common.items.RitualTablet;
 import com.hollingsworth.arsnouveau.common.lib.LibBlockNames;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ItemRegistryWrapper;
-import net.minecraft.core.Direction;
+import net.minecraft.client.data.models.BlockModelGenerators;
+import net.minecraft.client.data.models.ItemModelGenerators;
+import net.minecraft.client.data.models.ModelProvider;
+import net.minecraft.client.data.models.model.ItemModelUtils;
+import net.minecraft.client.data.models.model.ModelLocationUtils;
+import net.minecraft.client.data.models.model.ModelTemplates;
+import net.minecraft.client.data.models.model.TextureMapping;
+import net.minecraft.client.data.models.model.TextureSlot;
+import net.minecraft.client.data.models.model.TexturedModel;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.*;
-import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
-import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
-import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.minecraft.world.level.block.Block;
 
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
-import static net.neoforged.neoforge.client.model.generators.ModelProvider.BLOCK_FOLDER;
+import static net.minecraft.client.data.models.BlockModelGenerators.plainVariant;
 
-public class BlockStateDatagen extends BlockStateProvider {
-    private final ExistingFileHelper fileHelper;
-
-    public BlockStateDatagen(PackOutput output, ExistingFileHelper exFileHelper) {
-        super(output, ArsAdditions.MODID, exFileHelper);
-        this.fileHelper = exFileHelper;
+public class BlockStateDatagen extends ModelProvider {
+    public BlockStateDatagen(PackOutput output) {
+        super(output, ArsAdditions.MODID);
     }
 
     @Override
-    protected void registerStatesAndModels() {
-        for (Supplier<Glyph> i : GlyphRegistry.getGlyphItemMap().values()) {
-            ResourceLocation spellPart = i.get().spellPart.getRegistryName();
-            if (!spellPart.getNamespace().equals(ArsAdditions.MODID)) continue;
-            itemModels().basicItem(spellPart);
+    protected void registerModels(BlockModelGenerators blocks, ItemModelGenerators items) {
+        for (Supplier<Glyph> glyph : GlyphRegistry.getGlyphItemMap().values()) {
+            if (glyph.get().spellPart.getRegistryName().getNamespace().equals(ArsAdditions.MODID)) {
+                items.generateFlatItem(glyph.get(), ModelTemplates.FLAT_ITEM);
+            }
         }
-
         for (RitualTablet tablet : RitualRegistry.getRitualItemMap().values()) {
-            ResourceLocation ritualName = tablet.ritual.getRegistryName();
-            if (!ritualName.getNamespace().equals(ArsAdditions.MODID)) continue;
-            itemModels().basicItem(tablet);
+            if (tablet.ritual.getRegistryName().getNamespace().equals(ArsAdditions.MODID)) {
+                items.generateFlatItem(tablet, ModelTemplates.FLAT_ITEM);
+            }
         }
-
         for (PerkItem item : PerkRegistry.getPerkItemMap().values()) {
-            ResourceLocation perkName = item.perk.getRegistryName();
-            if (!perkName.getNamespace().equals(ArsAdditions.MODID)) continue;
-            itemModels().basicItem(item);
+            if (item.perk.getRegistryName().getNamespace().equals(ArsAdditions.MODID)) {
+                items.generateFlatItem(item, ModelTemplates.FLAT_ITEM);
+            }
         }
-
         for (ItemRegistryWrapper<Item> item : AddonItemRegistry.DATAGEN_ITEMS) {
-            itemModels().basicItem(item.get());
+            items.generateFlatItem(item.get(), ModelTemplates.FLAT_ITEM);
         }
 
-        Block[] decorativeSourcestone = AddonBlockRegistry.getBlocks(AddonBlockNames.DECORATIVE_SOURCESTONES);
-        for (Block block : decorativeSourcestone) {
-            simpleBlockWithItem(block);
+        for (Block block : AddonBlockRegistry.getBlocks(AddonBlockNames.DECORATIVE_SOURCESTONES)) {
+            blocks.createTrivialCube(block);
+            items.itemModelOutput.accept(block.asItem(), ItemModelUtils.plainModel(getTextureLoc(block)));
+        }
+        Block spawner = AddonBlockRegistry.SOURCE_SPAWNER.get();
+        blocks.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(spawner, plainVariant(getTextureLoc(spawner))));
+        items.itemModelOutput.accept(spawner.asItem(), ItemModelUtils.plainModel(getTextureLoc(spawner)));
+
+        Block nexus = AddonBlockRegistry.WARP_NEXUS.get();
+        blocks.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(nexus, plainVariant(getTextureLoc(nexus))));
+
+        wallBlockAndItem(blocks, items, AddonBlockNames.SOURCESTONE_WALL, ArsNouveau.prefix(LibBlockNames.SOURCESTONE_LARGE_BRICKS));
+        wallBlockAndItem(blocks, items, AddonBlockNames.POLISHED_SOURCESTONE_WALL, ArsNouveau.prefix(LibBlockNames.SMOOTH_SOURCESTONE_LARGE_BRICKS));
+        wallBlockAndItem(blocks, items, AddonBlockNames.CRACKED_SOURCESTONE_WALL, ArsAdditions.prefix(AddonBlockNames.CRACKED_SOURCESTONE));
+        wallBlockAndItem(blocks, items, AddonBlockNames.CRACKED_POLISHED_SOURCESTONE_WALL, ArsAdditions.prefix(AddonBlockNames.CRACKED_POLISHED_SOURCESTONE));
+
+        buttonBlockAndItem(blocks, items, AddonBlockNames.SOURCESTONE_BUTTON, ArsNouveau.prefix(LibBlockNames.SOURCESTONE));
+        buttonBlockAndItem(blocks, items, AddonBlockNames.POLISHED_SOURCESTONE_BUTTON, ArsNouveau.prefix(LibBlockNames.SMOOTH_SOURCESTONE));
+
+        for (String[] lanterns : new String[][] {AddonBlockNames.LANTERNS, AddonBlockNames.MAGELIGHT_LANTERNS}) {
+            for (Block lantern : AddonBlockRegistry.getBlocks(lanterns)) {
+                blocks.createLantern(lantern);
+            }
+        }
+        for (Block chain : AddonBlockRegistry.getBlocks(AddonBlockNames.CHAINS)) {
+            var mapping = new TextureMapping().put(TextureSlot.TEXTURE, new Material(getTextureLoc(chain)));
+            var model = ModelTemplates.CHAIN.create(chain, mapping, blocks.modelOutput);
+            blocks.blockStateOutput.accept(BlockModelGenerators.createAxisAlignedPillarBlock(chain, plainVariant(model)));
+            items.generateFlatItem(chain.asItem(), ModelTemplates.FLAT_ITEM);
         }
 
-        simpleBlockWithItem(AddonBlockRegistry.SOURCE_SPAWNER.get(), "cutout");
+        Block apparatus = BlockRegistry.ENCHANTING_APP_BLOCK.get();
+        Block cauldron = AddonBlockRegistry.WIXIE_ENCHANTING.get();
+        blocks.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(cauldron, plainVariant(getTextureLoc(apparatus))));
+        items.itemModelOutput.accept(cauldron.asItem(),
+                ItemModelUtils.specialModel(ModelLocationUtils.getModelLocation(apparatus.asItem()),
+                        new GeckolibItemSpecialRenderer.Unbaked<>()));
 
-        wallBlockAndItem(AddonBlockNames.SOURCESTONE_WALL, ArsNouveau.prefix(LibBlockNames.SOURCESTONE_LARGE_BRICKS));
-        wallBlockAndItem(AddonBlockNames.POLISHED_SOURCESTONE_WALL, ArsNouveau.prefix(LibBlockNames.SMOOTH_SOURCESTONE_LARGE_BRICKS));
-        wallBlockAndItem(AddonBlockNames.CRACKED_SOURCESTONE_WALL, ArsAdditions.prefix(AddonBlockNames.CRACKED_SOURCESTONE));
-        wallBlockAndItem(AddonBlockNames.CRACKED_POLISHED_SOURCESTONE_WALL, ArsAdditions.prefix(AddonBlockNames.CRACKED_POLISHED_SOURCESTONE));
-
-        buttonBlockAndItem(AddonBlockNames.SOURCESTONE_BUTTON, ArsNouveau.prefix(LibBlockNames.SOURCESTONE));
-        buttonBlockAndItem(AddonBlockNames.POLISHED_SOURCESTONE_BUTTON, ArsNouveau.prefix(LibBlockNames.SMOOTH_SOURCESTONE));
-
-        for (String lantern : AddonBlockNames.LANTERNS) {
-            lanternAndItem(lantern);
+        for (Block door : AddonBlockRegistry.getBlocks(AddonBlockNames.DOORS)) {
+            blocks.createDoor(door);
         }
-        for (String magelightLantern : AddonBlockNames.MAGELIGHT_LANTERNS) {
-            lanternAndItem(magelightLantern);
+        for (Block trapdoor : AddonBlockRegistry.getBlocks(AddonBlockNames.TRAPDOORS)) {
+            blocks.createOrientableTrapdoor(trapdoor);
         }
-        for (String chain : AddonBlockNames.CHAINS) {
-            chainAndItem(chain);
-        }
-
-        ModelFile enchantingApparatus = new ModelFile.ExistingModelFile(getTextureLoc(BlockRegistry.ENCHANTING_APP_BLOCK.get()), fileHelper);
-        getVariantBuilder(AddonBlockRegistry.WIXIE_ENCHANTING.get()).partialState().setModels(new ConfiguredModel(enchantingApparatus));
-        simpleBlockItem(AddonBlockRegistry.WIXIE_ENCHANTING.get(), new ModelFile.ExistingModelFile(key(BlockRegistry.ENCHANTING_APP_BLOCK.get()).withPrefix("item/"), fileHelper));
-
-        for (String door : AddonBlockNames.DOORS) {
-            doorAndItem(door);
-        }
-
-        for (String trapdoor : AddonBlockNames.TRAPDOORS) {
-            trapdoorAndItem(trapdoor);
-        }
-
-        for (String carpet: AddonBlockNames.CARPETS) {
-            carpetAndItem(carpet);
+        for (Block carpet : AddonBlockRegistry.getBlocks(AddonBlockNames.CARPETS)) {
+            var mapping = new TextureMapping().put(TextureSlot.WOOL, new Material(getTextureLoc(carpet)));
+            var model = ModelTemplates.CARPET.create(carpet, mapping, blocks.modelOutput);
+            blocks.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(carpet, plainVariant(model)));
+            items.itemModelOutput.accept(carpet.asItem(), ItemModelUtils.plainModel(model));
         }
     }
 
-    private void carpetAndItem(String carpetName) {
-        CarpetBlock block = (CarpetBlock) AddonBlockRegistry.getBlock(carpetName);
-        ResourceLocation loc = key(block);
-        ModelFile model = models().withExistingParent(loc.withPrefix("block/").toString(), mcLoc("block/carpet"))
-                .texture("wool", getTextureLoc(block));
-        getVariantBuilder(block).forAllStatesExcept(state -> ConfiguredModel.builder().modelFile(model).build());
-        itemModels().withExistingParent(loc.withPrefix("item/").toString(), model.getLocation());
+    private void wallBlockAndItem(BlockModelGenerators blocks, ItemModelGenerators items, String wallName, Identifier texture) {
+        Block wall = AddonBlockRegistry.getBlock(wallName);
+        var mapping = new TextureMapping().put(TextureSlot.WALL, new Material(texture.withPrefix("block/")));
+        var post = ModelTemplates.WALL_POST.create(wall, mapping, blocks.modelOutput);
+        var low = ModelTemplates.WALL_LOW_SIDE.create(wall, mapping, blocks.modelOutput);
+        var tall = ModelTemplates.WALL_TALL_SIDE.create(wall, mapping, blocks.modelOutput);
+        blocks.blockStateOutput.accept(BlockModelGenerators.createWall(wall, plainVariant(post), plainVariant(low), plainVariant(tall)));
+        var inventory = ModelTemplates.WALL_INVENTORY.create(getTextureLoc(wall).withPath(path -> path.replace("_wall", "_inventory")), mapping, blocks.modelOutput);
+        items.itemModelOutput.accept(wall.asItem(), ItemModelUtils.plainModel(inventory));
     }
 
-    private void simpleBlockWithItem(Block block) {
-        simpleBlockWithItem(block, (String) null);
+    private void buttonBlockAndItem(BlockModelGenerators blocks, ItemModelGenerators items, String buttonName, Identifier texture) {
+        Block button = AddonBlockRegistry.getBlock(buttonName);
+        var mapping = new TextureMapping().put(TextureSlot.TEXTURE, new Material(texture.withPrefix("block/")));
+        var normal = ModelTemplates.BUTTON.create(button, mapping, blocks.modelOutput);
+        var pressed = ModelTemplates.BUTTON_PRESSED.create(button, mapping, blocks.modelOutput);
+        blocks.blockStateOutput.accept(BlockModelGenerators.createButton(button, plainVariant(normal), plainVariant(pressed)));
+        var inventory = ModelTemplates.BUTTON_INVENTORY.create(button, mapping, blocks.modelOutput);
+        items.itemModelOutput.accept(button.asItem(), ItemModelUtils.plainModel(inventory));
     }
 
-    private void simpleBlockWithItem(Block block, String renderType) {
-        BlockModelBuilder model = (BlockModelBuilder) cubeAll(block);
-        if (renderType != null) {
-            model = model.renderType(renderType);
-        }
-        simpleBlockWithItem(block, model);
+    private Identifier getTextureLoc(Block block) {
+        return BuiltInRegistries.BLOCK.getKey(block).withPrefix("block/");
     }
 
-    private void doorAndItem(String doorName) {
-        DoorBlock block = (DoorBlock) AddonBlockRegistry.getBlock(doorName);
-        doorBlockWithRenderType(block, getTextureLoc(block).withSuffix("_bottom"), getTextureLoc(block).withSuffix("_top"), "cutout");
-        itemModels().basicItem(block.asItem());
+    @Override
+    protected Stream<? extends Holder<Item>> getKnownItems() {
+        return Stream.empty();
     }
 
-    private void trapdoorAndItem(String trapdoorName) {
-        TrapDoorBlock block = (TrapDoorBlock) AddonBlockRegistry.getBlock(trapdoorName);
-        trapdoorBlockWithRenderType(block, getTextureLoc(block), true, "cutout");
-        ResourceLocation loc = key(block);
-        itemModels().withExistingParent(loc.toString(), getTextureLoc(block).withSuffix("_bottom"));
-    }
-
-    private void chainAndItem(String chainName) {
-        ChainBlock block = (ChainBlock) AddonBlockRegistry.getBlock(chainName);
-        ResourceLocation texture = getTextureLoc(block);
-        ModelFile chain = models().withExistingParent(key(block).getPath(), mcLoc(BLOCK_FOLDER + "/chain"))
-                .texture("particle", texture)
-                .texture("all", texture)
-                .renderType("cutout");
-        getVariantBuilder(block).forAllStatesExcept(state -> {
-            Direction.Axis axis = state.getValue(ChainBlock.AXIS);
-            return ConfiguredModel.builder()
-                    .modelFile(chain)
-                    .rotationX(axis == Direction.Axis.X || axis == Direction.Axis.Z ? 90 : 0)
-                    .rotationY(axis == Direction.Axis.X ? 90 : 0)
-                    .build();
-        }, ChainBlock.WATERLOGGED);
-        itemModels().basicItem(block.asItem());
-    }
-
-    private void lanternAndItem(String lanternName) {
-        LanternBlock block = (LanternBlock) AddonBlockRegistry.getBlock(lanternName);
-        ResourceLocation texture = getTextureLoc(block);
-        ModelFile lantern = lanternModel(block, false, texture);
-        ModelFile lanternHanging = lanternModel(block, true, texture);
-        getVariantBuilder(block).forAllStatesExcept(state -> {
-            boolean hanging = state.getValue(LanternBlock.HANGING);
-
-            return ConfiguredModel.builder()
-                    .modelFile(hanging ? lanternHanging : lantern)
-                    .build();
-        }, LanternBlock.WATERLOGGED, SconceBlock.LIGHT_LEVEL);
-        itemModels().basicItem(block.asItem());
-    }
-
-    private ModelFile lanternModel(Block block, boolean isHanging, ResourceLocation texture) {
-        String path = key(block).getPath();
-        String name = isHanging ? path + "_hanging" : path;
-        return models().singleTexture(name,
-                mcLoc(BLOCK_FOLDER + (isHanging ? "/template_hanging_lantern" : "/template_lantern")),
-                "lantern",
-                texture
-        ).renderType("cutout");
-    }
-
-    private void wallBlockAndItem(String wallName, ResourceLocation texture) {
-        WallBlock block = (WallBlock) AddonBlockRegistry.getBlock(wallName);
-        texture = texture.withPrefix("block/");
-        String name = key(block).toString().replace("_wall", "");
-        wallBlock(block, name, texture);
-        ModelFile inventory = models().wallInventory(name + "_inventory", texture);
-        simpleBlockItem(block, inventory);
-    }
-
-    private void buttonBlockAndItem(String buttonName, ResourceLocation texture) {
-        ButtonBlock block = (ButtonBlock) AddonBlockRegistry.getBlock(buttonName);
-        texture = texture.withPrefix("block/");
-        String name = key(block).toString();
-        buttonBlock(block, texture);
-        ModelFile inventory = models().buttonInventory(name + "_inventory", texture);
-        simpleBlockItem(block, inventory);
-    }
-
-    public ResourceLocation key(Block block) {
-        return BuiltInRegistries.BLOCK.getKey(block);
-    }
-
-    public ResourceLocation getTextureLoc(Block block) {
-        return key(block).withPrefix("block/");
+    @Override
+    protected Stream<? extends Holder<Block>> getKnownBlocks() {
+        return Stream.empty();
     }
 }

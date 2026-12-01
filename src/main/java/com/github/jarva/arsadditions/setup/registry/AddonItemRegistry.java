@@ -1,5 +1,7 @@
 package com.github.jarva.arsadditions.setup.registry;
 
+import com.github.jarva.arsadditions.mixin.ItemsRegistryAccessor;
+import com.github.jarva.arsadditions.ArsAdditions;
 import com.github.jarva.arsadditions.common.item.*;
 import com.github.jarva.arsadditions.common.item.curios.Charm;
 import com.github.jarva.arsadditions.common.item.curios.StabilizedWarpIndex;
@@ -7,6 +9,7 @@ import com.github.jarva.arsadditions.common.item.curios.WarpIndex;
 import com.github.jarva.arsadditions.setup.registry.names.AddonItemNames;
 import com.hollingsworth.arsnouveau.setup.registry.ItemRegistryWrapper;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -49,7 +52,7 @@ public class AddonItemRegistry {
         UNSTABLE_RELIQUARY = register(AddonItemNames.UNSTABLE_RELIQUARY, UnstableReliquary::new);
         EXPLORATION_WARP_SCROLL = register(AddonItemNames.EXPLORATION_WARP_SCROLL, ExplorationWarpScroll::new);
         NEXUS_WARP_SCROLL = register(AddonItemNames.NEXUS_WARP_SCROLL, NexusWarpScroll::new);
-        XP_JAR = register(AddonItemNames.XP_JAR, XPJar::new);
+        XP_JAR = register(AddonItemNames.XP_JAR, AddonItemRegistry::createXpJar);
         HANDY_HAVERSACK = register(AddonItemNames.HANDY_HAVERSACK, HandyHaversack::new, false);
         ADVANCED_DOMINION_WAND = register(AddonItemNames.ADVANCED_DOMINION_WAND, AdvancedDominionWand::new);
         WAYFINDER = register(AddonItemNames.WAYFINDER, Wayfinder::new, false);
@@ -59,9 +62,25 @@ public class AddonItemRegistry {
         registerCharms();
     }
 
+    private static XPJar createXpJar() {
+        // The host's no-argument constructor reads its registry scope for the native ID.
+        var registrationId = ItemsRegistryAccessor.ars_additions$registrationId();
+        ResourceKey<Item> previous = registrationId.get();
+        registrationId.set(ResourceKey.create(Registries.ITEM, ArsAdditions.prefix(AddonItemNames.XP_JAR)));
+        try {
+            return new XPJar();
+        } finally {
+            if (previous == null) {
+                registrationId.remove();
+            } else {
+                registrationId.set(previous);
+            }
+        }
+    }
+
     private static void registerCharms() {
         for (CharmRegistry.CharmType charm : CharmRegistry.CharmType.values()) {
-            CHARMS.put(charm, register(charm.getSerializedName(), () -> new Charm(charm.getCharges())));
+            CHARMS.put(charm, register(charm.getSerializedName(), () -> new Charm(defaultItemProperties(charm.getSerializedName()), charm.getCharges())));
         }
     }
 
@@ -74,6 +93,10 @@ public class AddonItemRegistry {
         REGISTERED_ITEMS.add(registered);
         if (dataGen) DATAGEN_ITEMS.add(registered);
         return registered;
+    }
+
+    public static Item.Properties defaultItemProperties(String name) {
+        return new Item.Properties().setId(ResourceKey.create(Registries.ITEM, ArsAdditions.prefix(name)));
     }
 
     public static Item.Properties defaultItemProperties() {

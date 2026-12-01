@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "i": {
-      "item": "minecraft:iron_nugget"
-    },
-    "m": {
-      "item": "minecraft:gold_nugget"
-    },
-    "s": {
-      "item": "minecraft:torch"
-    }
+    "i": "minecraft:iron_nugget",
+    "m": "minecraft:gold_nugget",
+    "s": "minecraft:torch"
   },
   "pattern": [
     "imi",

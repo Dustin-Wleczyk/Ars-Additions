@@ -35,22 +35,15 @@ public class ModifyTagRegistry {
             return REMOVE_GUARANTEED_DROPS.get();
         }
 
-        private void removeGuaranteedDrops(CompoundTag tag, String key) {
-            if (!tag.contains(key)) return;
-
-            ListTag list = tag.getList(key, Tag.TAG_FLOAT);
-            for (int i = 0; i < list.size(); i++) {
-                float chance = list.getFloat(i);
-                if (chance == 2.0F) {
-                    list.set(i, FloatTag.valueOf(-327.67F));
-                }
-            }
-        }
-
         @Override
         public void modify(CompoundTag nbt) {
-            removeGuaranteedDrops(nbt, "HandDropChances");
-            removeGuaranteedDrops(nbt, "ArmorDropChances");
+            nbt.getCompound("drop_chances").ifPresent(chances -> {
+                for (String slot : chances.keySet()) {
+                    if (chances.getFloatOr(slot, 0.0F) == 2.0F) {
+                        chances.putFloat(slot, 0.0F);
+                    }
+                }
+            });
         }
     }
 
@@ -72,14 +65,14 @@ public class ModifyTagRegistry {
                 nbt.remove(first);
                 return;
             }
-            removeTag(nbt.getCompound(first), compounds);
+            nbt.getCompound(first).ifPresent(child -> removeTag(child, compounds));
         }
 
         @Override
         public void modify(CompoundTag nbt) {
             List<String> tags = strip();
             if (tags.isEmpty()) {
-                for (String key : nbt.getAllKeys()) {
+                for (String key : List.copyOf(nbt.keySet())) {
                     nbt.remove(key);
                 }
                 return;
@@ -109,7 +102,7 @@ public class ModifyTagRegistry {
                 nbt.put(first, value);
                 return;
             }
-            setTag(nbt.getCompound(first), compounds, value);
+            nbt.getCompound(first).ifPresent(child -> setTag(child, compounds, value));
         }
 
         @Override
@@ -138,12 +131,15 @@ public class ModifyTagRegistry {
             if (compounds.isEmpty()) return;
             String first = compounds.pollFirst();
             if (compounds.isEmpty()) {
-                ListTag list = nbt.getList(first, value.getId());
+                ListTag list = nbt.getListOrEmpty(first);
+                if (!list.isEmpty() && list.getFirst().getId() != value.getId()) {
+                    list = new ListTag();
+                }
                 list.add(value);
                 nbt.put(first, list);
                 return;
             }
-            appendTag(nbt.getCompound(first), compounds, value);
+            nbt.getCompound(first).ifPresent(child -> appendTag(child, compounds, value));
         }
 
         @Override

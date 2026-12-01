@@ -5,19 +5,17 @@ import com.github.jarva.arsadditions.common.util.LangUtil;
 import com.github.jarva.arsadditions.common.util.codec.ResourceOrTag;
 import com.github.jarva.arsadditions.server.util.LocateUtil;
 import com.github.jarva.arsadditions.setup.registry.AddonRecipeRegistry;
+import com.hollingsworth.arsnouveau.api.recipe.ArsMachineRecipe;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.CheatSerializer;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.EnchantingApparatusRecipe;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.NonNullList;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -25,33 +23,27 @@ import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
-import java.util.ArrayList;
 import java.util.List;
 
-public class LocateStructureRecipe implements Recipe<RecipeInput> {
-    private final NonNullList<Ingredient> ingredients;
-    private final ResourceLocation id;
+public class LocateStructureRecipe implements ArsMachineRecipe<RecipeInput> {
+    private final Identifier id;
     private final List<ResourceOrTag<Item>> augments;
     private final ResourceOrTag<Structure> structure;
     private final boolean skipKnownStructures;
     private final int radius;
 
-    public LocateStructureRecipe(ResourceLocation id, List<ResourceOrTag<Item>> augments, ResourceOrTag<Structure> structure, int radius, boolean skipKnownStructures) {
+    public LocateStructureRecipe(Identifier id, List<ResourceOrTag<Item>> augments, ResourceOrTag<Structure> structure, int radius, boolean skipKnownStructures) {
         this.id = id;
         this.augments = augments;
         this.structure = structure;
         this.radius = radius;
         this.skipKnownStructures = skipKnownStructures;
 
-        List<Ingredient> ingredientList = new ArrayList<>();
-        augments.forEach(either ->
-                either.tag().map(Ingredient::of).or(() -> either.key().map(BuiltInRegistries.ITEM::get).map(Ingredient::of)).ifPresent(ingredientList::add)
-        );
-        this.ingredients = NonNullList.of(Ingredient.EMPTY, ingredientList.toArray(new Ingredient[]{}));
     }
 
     public boolean matches(List<ItemStack> input) {
-        return EnchantingApparatusRecipe.doItemsMatch(input, ingredients);
+        List<Ingredient> ingredients = getIngredients();
+        return ingredients.size() == augments.size() && EnchantingApparatusRecipe.doItemsMatch(input, ingredients);
     }
 
     @Override
@@ -60,23 +52,16 @@ public class LocateStructureRecipe implements Recipe<RecipeInput> {
     }
 
     @Override
-    public ItemStack assemble(RecipeInput recipeInput, HolderLookup.Provider provider) {
+    public ItemStack assemble(RecipeInput recipeInput) {
         return ItemStack.EMPTY;
     }
 
-    @Override
-    public boolean canCraftInDimensions(int i, int i1) {
-        return false;
-    }
-
-    @Override
-    public ItemStack getResultItem(HolderLookup.Provider provider) {
-        return ItemStack.EMPTY;
-    }
-
-    @Override
-    public NonNullList<Ingredient> getIngredients() {
-        return ingredients;
+    public List<Ingredient> getIngredients() {
+        return augments.stream().flatMap(augment ->
+                augment.tag().flatMap(BuiltInRegistries.ITEM::get).map(Ingredient::of)
+                        .or(() -> augment.key().flatMap(BuiltInRegistries.ITEM::get)
+                                .map(Holder::value).map(Ingredient::of)).stream()
+        ).toList();
     }
 
     private List<ResourceOrTag<Item>> getAugments() {
@@ -88,7 +73,7 @@ public class LocateStructureRecipe implements Recipe<RecipeInput> {
     }
 
     public Component getName() {
-        return structure.map(key -> key.location().getPath(), tag -> tag.location().getPath())
+        return structure.map(tag -> tag.location().getPath(), key -> key.identifier().getPath())
             .map(LangUtil::toTitleCase)
             .orElse(Component.empty());
     }
@@ -100,7 +85,7 @@ public class LocateStructureRecipe implements Recipe<RecipeInput> {
             .orElse(null);
     }
 
-    public ResourceLocation getId() {
+    public Identifier getId() {
         return id;
     }
 
@@ -113,12 +98,12 @@ public class LocateStructureRecipe implements Recipe<RecipeInput> {
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<LocateStructureRecipe> getSerializer() {
         return AddonRecipeRegistry.LOCATE_STRUCTURE_SERIALIZER.get();
     }
 
     @Override
-    public RecipeType<?> getType() {
+    public RecipeType<LocateStructureRecipe> getType() {
         return AddonRecipeRegistry.LOCATE_STRUCTURE_TYPE.get();
     }
 
@@ -127,23 +112,17 @@ public class LocateStructureRecipe implements Recipe<RecipeInput> {
         return true;
     }
 
-    public static class Serializer implements RecipeSerializer<LocateStructureRecipe> {
+    public static class Serializer {
         public static final MapCodec<LocateStructureRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                ResourceLocation.CODEC.fieldOf("id").forGetter(LocateStructureRecipe::getId),
+                Identifier.CODEC.fieldOf("id").forGetter(LocateStructureRecipe::getId),
                 ResourceOrTag.ITEM_CODEC.codec().listOf().fieldOf("augments").forGetter(LocateStructureRecipe::getAugments),
                 ResourceOrTag.STRUCTURE_CODEC.fieldOf("structure").forGetter(LocateStructureRecipe::getStructure),
                 Codec.INT.optionalFieldOf("radius", ExplorationScrollData.DEFAULT_SEARCH_RADIUS).forGetter(LocateStructureRecipe::getRadius),
                 Codec.BOOL.optionalFieldOf("skip_known_structures", ExplorationScrollData.DEFAULT_SKIP_EXISTING).forGetter(LocateStructureRecipe::getSkipExisting)
         ).apply(instance, LocateStructureRecipe::new));
 
-        @Override
-        public MapCodec<LocateStructureRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, LocateStructureRecipe> streamCodec() {
-            return CheatSerializer.create(CODEC);
+        public static RecipeSerializer<LocateStructureRecipe> create() {
+            return new RecipeSerializer<>(CODEC, CheatSerializer.create(CODEC));
         }
     }
 }

@@ -2,19 +2,11 @@
   "type": "ars_nouveau:enchanting_apparatus",
   "keepNbtOfReagent": false,
   "pedestalItems": [
-    {
-      "item": "minecraft:wither_rose"
-    },
-    {
-      "item": "minecraft:wither_skeleton_skull"
-    },
-    {
-      "item": "minecraft:milk_bucket"
-    }
+    "minecraft:wither_rose",
+    "minecraft:wither_skeleton_skull",
+    "minecraft:milk_bucket"
   ],
-  "reagent": {
-    "item": "minecraft:glass_bottle"
-  },
+  "reagent": "minecraft:glass_bottle",
   "result": {
     "count": 1,
     "id": "ars_additions:wither_protection_charm"

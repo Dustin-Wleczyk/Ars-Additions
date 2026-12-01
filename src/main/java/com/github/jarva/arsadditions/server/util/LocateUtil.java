@@ -55,13 +55,13 @@ public class LocateUtil {
             CacheBuilder.newBuilder().maximumSize(5).expireAfterWrite(Duration.ofMinutes(5)).build();
 
     public static HolderSet<Structure> holderFromTag(ServerLevel level, TagKey<Structure> structureTagKey) {
-        Registry<Structure> registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
-        return registry.getTag(structureTagKey).orElseThrow();
+        Registry<Structure> registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+        return registry.get(structureTagKey).orElseThrow();
     }
 
     public static HolderSet<Structure> holderFromResource(ServerLevel level, ResourceKey<Structure> structureResourceKey) {
-        Registry<Structure> registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
-        return registry.getHolder(structureResourceKey).map(HolderSet::direct).orElseThrow();
+        Registry<Structure> registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+        return registry.get(structureResourceKey).map(HolderSet::direct).orElseThrow();
     }
 
     public static void resolveUUID(ServerLevel level, Vec3 position, ItemStack stack, @Nullable Entity entity) {
@@ -148,12 +148,12 @@ public class LocateUtil {
 
     public static WarpScrollData setScrollData(ServerLevel level, ItemStack stack, BlockPos pos) {
         return stack.update(DataComponentRegistry.WARP_SCROLL, new WarpScrollData(null, null, null, true), (data) ->
-            new WarpScrollData(Optional.of(pos), level.dimension().location().toString(), Vec2.ZERO, true)
+            new WarpScrollData(Optional.of(pos), level.dimension().identifier().toString(), Vec2.ZERO, true)
         );
     }
 
     public static BlockPos findCenter(ServerLevel level, Structure structure, BlockPos pos) {
-        StructureStart structureStart = level.structureManager().getStartForStructure(SectionPos.of(pos), structure, level.getChunk(pos));
+        StructureStart structureStart = level.structureManager().getStartForStructure(structure, level.getChunk(pos));
         if (structureStart == null) {
             return pos;
         }
@@ -164,7 +164,7 @@ public class LocateUtil {
     }
 
     public static BlockPos findBlockPos(ServerLevel level, Structure structure, BlockPos pos) {
-        StructureStart structureStart = level.structureManager().getStartForStructure(SectionPos.of(pos), structure, level.getChunk(pos));
+        StructureStart structureStart = level.structureManager().getStartForStructure(structure, level.getChunk(pos));
         if (structureStart == null) {
             BlockPos highest = findHighestSafeBlock(level, pos);
             if (highest == null) return pos.atY(level.getSeaLevel());
@@ -173,7 +173,7 @@ public class LocateUtil {
 
         BoundingBox box = structureStart.getBoundingBox();
 
-        RandomSource random = RandomSource.createNewThreadLocalInstance();
+        RandomSource random = RandomSource.create();
 
         for (int i = 0; i < 5; i++) {
             int x = Mth.randomBetweenInclusive(random, box.minX(), box.maxX());
@@ -191,7 +191,7 @@ public class LocateUtil {
     }
 
     public static BlockPos findHighestSafeBlock(ServerLevel level, BlockPos pos) {
-        return findHighestSafeBlock(level, pos, level.getMaxBuildHeight(), level.getMinBuildHeight());
+        return findHighestSafeBlock(level, pos, level.getMaxY() + 1, level.getMinY());
     }
 
     public static BlockPos findHighestSafeBlock(ServerLevel level, BlockPos pos, int max, int min) {

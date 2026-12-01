@@ -8,6 +8,9 @@ import com.hollingsworth.arsnouveau.common.util.ANCodecs;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -50,8 +53,9 @@ public class RuneMemoryHandler extends MemoryHandler {
             return;
         }
 
-        data.putUUID("uuid", player.getUUID());
-        rune.loadCustomOnly(data, rune.getLevel().registryAccess());
+        data = data.copy();
+        data.store("uuid", UUIDUtil.CODEC, player.getUUID());
+        rune.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, rune.getLevel().registryAccess(), data));
         rune.updateBlock();
     }
 
@@ -71,7 +75,7 @@ public class RuneMemoryHandler extends MemoryHandler {
             tooltip.add(Component.literal("  " + spell.getDisplayString()).withStyle(ChatFormatting.GRAY));
         }
 
-        if (data.getBoolean("sensitive")) {
+        if (data.getBooleanOr("sensitive", false)) {
             tooltip.add(Component.translatable("memory_handler.ars_additions.detail",
                 Component.translatable("memory_handler.ars_additions.rune.sensitive")).withStyle(ChatFormatting.GRAY));
         }

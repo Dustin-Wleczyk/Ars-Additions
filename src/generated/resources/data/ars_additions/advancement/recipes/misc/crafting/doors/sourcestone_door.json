@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "ars_additions:crafting/doors/sourcestone_door"
+        "recipes": "ars_additions:crafting/doors/sourcestone_door"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -9,6 +9,8 @@ import com.github.jarva.arsadditions.setup.registry.AddonRecipeRegistry;
 import com.github.jarva.arsadditions.setup.registry.ModifyTagRegistry;
 import com.hollingsworth.arsnouveau.common.datagen.SimpleDataProvider;
 import com.mojang.serialization.JsonOps;
+import com.hollingsworth.arsnouveau.common.datagen.ModDatagen;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.world.entity.EntityType;
@@ -30,8 +32,10 @@ public class SourceSpawnerProvider extends SimpleDataProvider {
     public void collectJsons(CachedOutput pOutput) {
         addEntries();
         for (SourceSpawnerRecipe recipe : recipes) {
-            Path path = getRecipePath(output, AddonRecipeRegistry.SOURCE_SPAWNER_TYPE.getId().getPath());
-            SourceSpawnerRecipe.CODEC.encodeStart(JsonOps.INSTANCE, recipe).result().ifPresent(json -> {
+            // Keep the shipped blacklist path so existing datapacks can still override it.
+            String name = recipe.id().getPath();
+            Path path = getRecipePath(output, name.equals("blacklist") ? AddonRecipeRegistry.SOURCE_SPAWNER_TYPE.getId().getPath() : name);
+            Recipe.DIRECT_CODEC.encodeStart(ModDatagen.registries.join().createSerializationContext(JsonOps.INSTANCE), recipe).result().ifPresent(json -> {
                 saveStable(pOutput, json, path);
             });
         }

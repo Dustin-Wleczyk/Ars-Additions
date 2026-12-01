@@ -14,15 +14,15 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.StringTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.random.SimpleWeightedRandomList;
-import net.minecraft.util.random.WeightedEntry;
-import net.minecraft.util.random.WeightedRandomList;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.util.random.Weighted;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -31,6 +31,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.SpawnData;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
 
@@ -39,7 +43,7 @@ import java.util.*;
 public class SourceSpawner extends BaseSpawner {
     private final BlockEntity blockEntity;
     public boolean disabled = false;
-    public WeightedRandomList<WeightedEntry.Wrapper<SpawnData>> spawnPotentials = WeightedRandomList.create();
+    public WeightedList<SpawnData> spawnPotentials = WeightedList.of();
     public HashMap<EntityType<?>, SourceSpawnerRecipe> recipes = new HashMap<>();
     public short spawnDelay = 20;
     public short minSpawnDelay = 200;
@@ -54,38 +58,31 @@ public class SourceSpawner extends BaseSpawner {
     }
 
     @Override
-    public void load(@Nullable Level level, BlockPos pos, CompoundTag tag) {
-        this.spawnDelay = tag.getShort("Delay");
-
-        if (tag.contains("MinSpawnDelay", Tag.TAG_ANY_NUMERIC)) {
-            this.minSpawnDelay = tag.getShort("MinSpawnDelay");
-            this.maxSpawnDelay = tag.getShort("MaxSpawnDelay");
-            this.spawnCount = tag.getShort("SpawnCount");
+    public void load(@Nullable Level level, BlockPos pos, ValueInput input) {
+        this.spawnDelay = (short) input.getShortOr("Delay", (short) 0);
+        if (input.getInt("MinSpawnDelay").isPresent()) {
+            this.minSpawnDelay = (short) input.getShortOr("MinSpawnDelay", (short) 0);
+            this.maxSpawnDelay = (short) input.getShortOr("MaxSpawnDelay", (short) 0);
+            this.spawnCount = (short) input.getShortOr("SpawnCount", (short) 0);
         }
-
-        if (tag.contains("MaxNearbyEntities", Tag.TAG_ANY_NUMERIC)) {
-            this.maxNearbyEntities = tag.getShort("MaxNearbyEntities");
-            this.requiredPlayerRange = tag.getShort("RequiredPlayerRange");
+        if (input.getInt("MaxNearbyEntities").isPresent()) {
+            this.maxNearbyEntities = (short) input.getShortOr("MaxNearbyEntities", (short) 0);
+            this.requiredPlayerRange = (short) input.getShortOr("RequiredPlayerRange", (short) 0);
         }
-
-        if (tag.contains("SpawnRange", Tag.TAG_ANY_NUMERIC)) {
-            this.spawnRange = tag.getShort("SpawnRange");
-        }
-
-        this.disabled = tag.getBoolean("Disabled");
+        this.spawnRange = (short) input.getShortOr("SpawnRange", this.spawnRange);
+        this.disabled = input.getBooleanOr("Disabled", false);
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag) {
-        tag.putShort("Delay", this.spawnDelay);
-        tag.putShort("MinSpawnDelay", this.minSpawnDelay);
-        tag.putShort("MaxSpawnDelay", this.maxSpawnDelay);
-        tag.putShort("SpawnCount", this.spawnCount);
-        tag.putShort("MaxNearbyEntities", this.maxNearbyEntities);
-        tag.putShort("RequiredPlayerRange", this.requiredPlayerRange);
-        tag.putShort("SpawnRange", this.spawnRange);
-        tag.putBoolean("Disabled", this.disabled);
-        return tag;
+    public void save(ValueOutput output) {
+        output.putShort("Delay", this.spawnDelay);
+        output.putShort("MinSpawnDelay", this.minSpawnDelay);
+        output.putShort("MaxSpawnDelay", this.maxSpawnDelay);
+        output.putShort("SpawnCount", this.spawnCount);
+        output.putShort("MaxNearbyEntities", this.maxNearbyEntities);
+        output.putShort("RequiredPlayerRange", this.requiredPlayerRange);
+        output.putShort("SpawnRange", this.spawnRange);
+        output.putBoolean("Disabled", this.disabled);
     }
 
     @Override
@@ -104,29 +101,29 @@ public class SourceSpawner extends BaseSpawner {
 
     private static final ModifyTagRegistry.AppendTag APPEND_SOURCE_SPAWNER_TAG = new ModifyTagRegistry.AppendTag(Map.of("Tags", StringTag.valueOf("ars_additions:source_spawner")));
 
-    private SimpleWeightedRandomList<SpawnData> getEntities(ServerLevel level, BlockPos pos) {
-        SimpleWeightedRandomList.Builder<SpawnData> builder = SimpleWeightedRandomList.builder();
+    private WeightedList<SpawnData> getEntities(ServerLevel level, BlockPos pos) {
+        WeightedList.Builder<SpawnData> builder = WeightedList.builder();
 
-        for(BlockPos b : BlockPos.withinManhattan(pos, 10, 10, 10)){
+        for(BlockPos b : BlockPos.withinBoxByManhattanDistance(pos, 10, 10, 10)){
             if(level.getBlockEntity(b) instanceof MobJarTile mobJarTile && mobJarTile.getEntity() instanceof LivingEntity livingEntity){
                 EntityType<?> type = livingEntity.getType();
-                if (type.is(EntityTypeTagDatagen.SOURCE_SPAWNER_DENYLIST)) {
+                if (type.builtInRegistryHolder().is(EntityTypeTagDatagen.SOURCE_SPAWNER_DENYLIST)) {
                     continue;
                 }
 
-                CompoundTag entityTag = new CompoundTag();
-                entityTag.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(type).toString());
+                Optional<SourceSpawnerRecipe> matchedRecipe = getRecipe(livingEntity);
+                matchedRecipe.ifPresent(recipe -> recipes.put(type, recipe));
+                var modifiers = matchedRecipe.flatMap(SourceSpawnerRecipe::tag_modifiers);
+                var entityOutput = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+                entityOutput.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(type).toString());
+                if (modifiers.isPresent()) {
+                    livingEntity.saveAsPassenger(entityOutput);
+                }
 
-                 getRecipe(livingEntity).ifPresent(recipe -> {
-                    recipes.put(type, recipe);
-                    recipe.tag_modifiers().ifPresent(modifiers -> {
-                        livingEntity.saveAsPassenger(entityTag);
-                        for (TagModifier modifier : modifiers) {
-                            modifier.modify(entityTag);
-                        }
-                    });
-                });
-
+                CompoundTag entityTag = entityOutput.buildResult();
+                for (TagModifier modifier : modifiers.orElseGet(List::of)) {
+                    modifier.modify(entityTag);
+                }
                 entityTag.remove("UUID");
                 APPEND_SOURCE_SPAWNER_TAG.modify(entityTag);
                 builder.add(new SpawnData(entityTag, Optional.empty(), Optional.empty()), 1);
@@ -136,10 +133,8 @@ public class SourceSpawner extends BaseSpawner {
         return builder.build();
     }
 
-    public void removeEntry(WeightedEntry.Wrapper<SpawnData> entry) {
-        List<WeightedEntry.Wrapper<SpawnData>> potentials = new ArrayList<>(this.spawnPotentials.unwrap());
-        potentials.remove(entry);
-        this.spawnPotentials = WeightedRandomList.create(potentials);
+    public void removeEntry(SpawnData entry) {
+        this.spawnPotentials = WeightedList.<SpawnData>builder().addAll(this.spawnPotentials).remove(new Weighted<>(entry, 1)).build();
     }
 
     public Optional<SourceSpawnerRecipe> getRecipe(Entity entity) {
@@ -154,7 +149,7 @@ public class SourceSpawner extends BaseSpawner {
         }
 
         int source = 200;
-        if (type.is(EntityTypeTagDatagen.BOSSES)) {
+        if (type.builtInRegistryHolder().is(EntityTypeTagDatagen.BOSSES)) {
             source += 10_000;
         }
 
@@ -203,17 +198,17 @@ public class SourceSpawner extends BaseSpawner {
                 return;
             }
 
-            WeightedEntry.Wrapper<SpawnData> wrappedSpawnData = this.spawnPotentials.getRandom(randomSource).orElse(null);
-            if (wrappedSpawnData == null) {
+            SpawnData spawnData = this.spawnPotentials.getRandom(randomSource).orElse(null);
+            if (spawnData == null) {
                 this.delay(level, pos);
                 return;
             }
-            SpawnData spawnData = wrappedSpawnData.data();
 
             CompoundTag entityTag = spawnData.getEntityToSpawn();
-            Optional<EntityType<?>> entityTypeOptional = EntityType.by(entityTag);
+            ValueInput entityInput = TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), entityTag);
+            Optional<EntityType<?>> entityTypeOptional = EntityType.by(entityInput);
             if (entityTypeOptional.isEmpty()) {
-                removeEntry(wrappedSpawnData);
+                removeEntry(spawnData);
                 continue;
             }
             EntityType<?> entityType = entityTypeOptional.get();
@@ -225,30 +220,30 @@ public class SourceSpawner extends BaseSpawner {
             if (!level.noCollision(entityType.getSpawnAABB(x, y, z))) continue;
 
             if (!entityType.getCategory().isFriendly() && level.getDifficulty() == Difficulty.PEACEFUL) {
-                removeEntry(wrappedSpawnData);
+                removeEntry(spawnData);
                 continue;
             }
 
-            Entity entity = EntityType.loadEntityRecursive(entityTag, level, (arg) -> {
-                arg.moveTo(x, y, z, arg.getYRot(), arg.getXRot());
+            Entity entity = EntityType.loadEntityRecursive(entityInput, level, EntitySpawnReason.SPAWNER, (arg) -> {
+                arg.snapTo(x, y, z, arg.getYRot(), arg.getXRot());
                 return arg;
             });
 
             if (entity == null) {
-                removeEntry(wrappedSpawnData);
+                removeEntry(spawnData);
                 continue;
             }
 
             int nearby = level.getEntitiesOfClass(entity.getClass(), new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1).inflate(this.spawnRange)).size();
             if (nearby >= this.maxNearbyEntities) {
-                removeEntry(wrappedSpawnData);
+                removeEntry(spawnData);
                 continue;
             }
 
-            entity.moveTo(entity.getX(), entity.getY(), entity.getZ(), randomSource.nextFloat() * 360, 0.0F);
+            entity.snapTo(entity.getX(), entity.getY(), entity.getZ(), randomSource.nextFloat() * 360, 0.0F);
 
             if (!level.tryAddFreshEntityWithPassengers(entity)) {
-                removeEntry(wrappedSpawnData);
+                removeEntry(spawnData);
                 continue;
             }
 
@@ -256,7 +251,7 @@ public class SourceSpawner extends BaseSpawner {
             boolean tookSource = AddonSourceUtil.takeSource(pos, level, 5, neededSource);
             if (!tookSource) {
                 entity.remove(Entity.RemovalReason.DISCARDED);
-                removeEntry(wrappedSpawnData);
+                removeEntry(spawnData);
                 continue;
             }
 

@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "ars_additions:polished_sourcestone_lantern"
-    }
+    "ars_additions:polished_sourcestone_lantern"
   ],
   "result": {
     "count": 1,

@@ -19,13 +19,16 @@ import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SlabBlock;
@@ -67,7 +70,7 @@ public class ProcessorDatagen extends SimpleDataProvider {
         nexusTower.add(randomBlockReplace(Blocks.STONE_BRICKS, Blocks.COBBLESTONE, 0.1f));
         nexusTower.add(randomBlockReplace(an(SOURCESTONE_LARGE_BRICKS), aa(CRACKED_SOURCESTONE_LARGE_BRICKS), 0.5f));
         nexusTower.add(randomBlockReplace(an(SOURCESTONE_LARGE_BRICKS), an(GILDED_SOURCESTONE_LARGE_BRICKS), 0.2f));
-        nexusTower.add(randomBlockReplace(an(SOURCESTONE_LARGE_BRICKS), Blocks.BLUE_TERRACOTTA, 0.2f));
+        nexusTower.add(randomBlockReplace(an(SOURCESTONE_LARGE_BRICKS), Blocks.DYED_TERRACOTTA.blue(), 0.2f));
         nexusTower.add(randomBlockReplace(an(SOURCESTONE_LARGE_BRICKS), an(SOURCESTONE_ALTERNATING), 0.2f));
         nexusTower.add(randomBlockStateReplace(Blocks.STONE_BRICK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP), Blocks.MOSSY_STONE_BRICK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP), 0.2f));
         nexusTower.add(randomBlockStateReplace(Blocks.STONE_BRICK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM), Blocks.MOSSY_STONE_BRICK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM), 0.2f));
@@ -89,9 +92,13 @@ public class ProcessorDatagen extends SimpleDataProvider {
         lookupProvider.thenAccept(provider -> {
             for (Helper helper : helpers) {
                 CompoundTag tag = new CompoundTag();
-                ItemStack is = new ItemStack(ItemsRegistry.STARBUNCLE_CHARM);
-                is.set(DataComponentRegistry.STARBUNCLE_DATA, new StarbuncleCharmData(Optional.of(Component.literal(helper.name()).withStyle(Style.EMPTY.withColor(dyeMap.get(helper.color())))), helper.color(), Optional.empty(), Optional.empty(), StarbyTransportBehavior.TRANSPORT_ID, new CompoundTag(), "", helper.bio()));
-                tag.put("itemStack", is.save(provider));
+                var charm = new StarbuncleCharmData(
+                        Optional.of(Component.literal(helper.name()).withStyle(Style.EMPTY.withColor(dyeMap.get(helper.color())))),
+                        helper.color(), Optional.empty(), Optional.empty(), StarbyTransportBehavior.TRANSPORT_ID,
+                        new CompoundTag(), "", helper.bio());
+                var patch = DataComponentPatch.builder().set(DataComponentRegistry.STARBUNCLE_DATA.get(), charm).build();
+                var stack = new ItemStackTemplate(ItemsRegistry.STARBUNCLE_CHARM.asItem(), patch);
+                tag.store("itemStack", ItemStackTemplate.CODEC, provider.createSerializationContext(NbtOps.INSTANCE), stack);
                 modifyBlockEntity(BlockRegistry.SCRIBES_BLOCK.get(), bs -> bs.getValue(ScribesBlock.PART) == ThreePartBlock.HEAD, 0.5f, new AppendStatic(tag), nexusTower);
             }
         }).join();
@@ -117,9 +124,9 @@ public class ProcessorDatagen extends SimpleDataProvider {
 
     private void setupWarpNexus(List<ProcessorRule> rules) {
         CompoundTag nexusBlock = new CompoundTag();
-        ItemStack stack = new ItemStack(AddonItemRegistry.NEXUS_WARP_SCROLL.get());
+        var stack = new ItemStackTemplate(AddonItemRegistry.NEXUS_WARP_SCROLL.get());
         lookupProvider.thenAccept(provider ->
-                nexusBlock.put("itemStack", stack.save(provider))
+                nexusBlock.store("itemStack", ItemStackTemplate.CODEC, provider.createSerializationContext(NbtOps.INSTANCE), stack)
         ).join();
 
         modifyBlockEntity(AddonBlockRegistry.WARP_NEXUS.get(), bs -> bs.getValue(WarpNexus.HALF) == DoubleBlockHalf.LOWER, bs -> bs.setValue(WarpNexus.REQUIRES_SOURCE, false), new AppendStatic(nexusBlock), rules);
@@ -130,7 +137,7 @@ public class ProcessorDatagen extends SimpleDataProvider {
         CompoundTag tag = new CompoundTag();
         tag.putBoolean("charged", true);
         tag.putBoolean("temporary", false);
-        tag.putUUID("uuid", ANFakePlayer.PROFILE.getId());
+        tag.store("uuid", UUIDUtil.CODEC, ANFakePlayer.PROFILE.id());
         modifyBlockEntity(BlockRegistry.RUNE_BLOCK.get(), bs -> !bs.getValue(RuneBlock.POWERED), bs -> bs.setValue(RuneBlock.POWERED, true), 1f, new AppendStatic(tag), rules);
     }
 

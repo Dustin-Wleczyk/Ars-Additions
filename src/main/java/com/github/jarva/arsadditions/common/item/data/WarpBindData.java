@@ -35,7 +35,7 @@ public record WarpBindData(GlobalPos pos) {
     }
 
     public String getDimensionString() {
-        return this.pos().dimension().location().toString();
+        return this.pos().dimension().identifier().toString();
     }
 
     public int x() {

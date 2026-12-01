@@ -11,7 +11,7 @@ import java.util.Optional;
 
 @Mixin(PiglinBruteAi.class)
 public class PiglinBruteAiMixin {
-    @ModifyExpressionValue(method = "findNearestValidAttackTarget", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/monster/piglin/PiglinBruteAi;getTargetIfWithinRange(Lnet/minecraft/world/entity/monster/piglin/AbstractPiglin;Lnet/minecraft/world/entity/ai/memory/MemoryModuleType;)Ljava/util/Optional;"))
+    @ModifyExpressionValue(method = "findNearestValidAttackTarget", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/ai/Brain;getMemory(Lnet/minecraft/world/entity/ai/memory/MemoryModuleType;)Ljava/util/Optional;", ordinal = 0))
     private static Optional<? extends LivingEntity> modifyTarget(Optional<? extends LivingEntity> opt) {
         return opt.filter(entity ->
                 !CharmRegistry.processCharmEvent(entity, CharmRegistry.CharmType.GOLDEN,

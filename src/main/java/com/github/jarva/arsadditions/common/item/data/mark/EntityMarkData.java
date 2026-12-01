@@ -16,6 +16,7 @@ import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -38,16 +39,10 @@ public record EntityMarkData(UUID uuid, Holder<EntityType<?>> entityType, Option
     ).apply(inst, EntityMarkData::new));
 
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
-        if (level instanceof ServerLevel serverLevel) {
-            Entity found = serverLevel.getEntity(uuid);
-            if (found == null || !found.isAlive()) {
-                UnstableReliquary.breakReliquary(stack);
-                return;
-            }
-            if (found instanceof ServerPlayer player && !player.hasEffect(AddonEffectRegistry.MARKED_EFFECT)) {
-                UnstableReliquary.breakReliquary(stack);
-            }
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, EquipmentSlot slot) {
+        Entity found = level.getEntity(uuid);
+        if (found == null || !found.isAlive() || found instanceof ServerPlayer player && !player.hasEffect(AddonEffectRegistry.MARKED_EFFECT)) {
+            UnstableReliquary.breakReliquary(stack);
         }
     }
 

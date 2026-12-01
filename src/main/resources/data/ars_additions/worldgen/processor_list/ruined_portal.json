@@ -3,18 +3,16 @@
     {
       "processor_type": "minecraft:block_ignore",
       "blocks": [
-        {
-          "Name": "minecraft:air"
-        },
-        {
-          "Name": "minecraft:structure_void"
-        }
+        "minecraft:air",
+        "minecraft:structure_void"
       ]
     },
     {
       "processor_type": "minecraft:block_rot",
       "integrity": 0.7,
-      "rottable_blocks": ["ars_nouveau:sourcestone"]
+      "rottable_blocks": [
+        "ars_nouveau:sourcestone"
+      ]
     },
     {
       "processor_type": "minecraft:block_age",
@@ -32,9 +30,7 @@
           "location_predicate": {
             "predicate_type": "minecraft:always_true"
           },
-          "output_state": {
-            "Name": "ars_nouveau:gilded_sourcestone_large_bricks"
-          }
+          "output_state": "ars_nouveau:gilded_sourcestone_large_bricks"
         }
       ]
     }

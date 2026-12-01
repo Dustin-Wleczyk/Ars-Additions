@@ -2,16 +2,10 @@
   "type": "ars_nouveau:enchanting_apparatus",
   "keepNbtOfReagent": false,
   "pedestalItems": [
-    {
-      "item": "ars_nouveau:summon_focus"
-    },
-    {
-      "item": "ars_nouveau:conjuration_essence"
-    }
+    "ars_nouveau:summon_focus",
+    "ars_nouveau:conjuration_essence"
   ],
-  "reagent": {
-    "item": "ars_nouveau:drygmy_charm"
-  },
+  "reagent": "ars_nouveau:drygmy_charm",
   "result": {
     "count": 1,
     "id": "ars_additions:source_spawner"

@@ -15,11 +15,10 @@ import com.hollingsworth.arsnouveau.client.gui.utils.RenderUtils;
 import com.hollingsworth.arsnouveau.common.util.PortUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -30,6 +29,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
+import java.util.function.Consumer;
+import com.github.jarva.arsadditions.setup.registry.names.AddonItemNames;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -49,30 +51,17 @@ public class MemoryCrystal extends Item implements IRadialProvider {
     private static final int OVERLAY_MESSAGE_TICKS = 20;
 
     public MemoryCrystal() {
-        super(AddonItemRegistry.defaultItemProperties().stacksTo(1));
-    }
-
-    @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
-        if (!level.isClientSide || !isSelected) {
-            return;
-        }
-
-        if (!(entity instanceof Player player)) {
-            return;
-        }
-
-        showActionBarStatus(stack, player);
+        super(AddonItemRegistry.defaultItemProperties(AddonItemNames.MEMORY_CRYSTAL).stacksTo(1));
     }
 
     @OnlyIn(Dist.CLIENT)
-    private void showActionBarStatus(ItemStack stack, Player player) {
+    public void showActionBarStatus(ItemStack stack) {
         MemoryCrystalData data = MemoryCrystalData.fromItemStack(stack);
         MemoryCrystalData.MemorySlot slot = data.slots().get(data.selectedSlot());
 
         Component message = Component.literal((data.selectedSlot() + 1) + " | " + formatSlotDescription(slot));
 
-        GuiAccessor gui = (GuiAccessor) Minecraft.getInstance().gui;
+        GuiAccessor gui = (GuiAccessor) Minecraft.getInstance().gui.hud;
         gui.setOverlayMessageString(message);
         gui.setOverlayMessageTime(OVERLAY_MESSAGE_TICKS);
     }
@@ -92,10 +81,10 @@ public class MemoryCrystal extends Item implements IRadialProvider {
     @OnlyIn(Dist.CLIENT)
     @Override
     public void onRadialKeyPressed(ItemStack stack, Player player) {
-        if (Screen.hasShiftDown()) {
-            Minecraft.getInstance().setScreen(new GuiRadialMenu<>(getActionMenuProvider(stack, player)));
+        if (Minecraft.getInstance().hasShiftDown()) {
+            GuiRadialMenu.open(getActionMenuProvider(stack, player));
         } else {
-            Minecraft.getInstance().setScreen(new GuiRadialMenu<>(getSlotSelectionMenuProvider(stack, player)));
+            GuiRadialMenu.open(getSlotSelectionMenuProvider(stack, player));
         }
     }
 
@@ -290,10 +279,11 @@ public class MemoryCrystal extends Item implements IRadialProvider {
     @Override
     public void appendHoverText(
         ItemStack stack, TooltipContext context,
-        List<Component> tooltip, TooltipFlag flag
+        TooltipDisplay display, Consumer<Component> output, TooltipFlag flag
     ) {
         MemoryCrystalData data = MemoryCrystalData.fromItemStack(stack);
 
+        List<Component> tooltip = new ArrayList<>();
         String lockStatus = data.isSelectedLocked() ? " 🔒" : "";
         tooltip.add(Component.translatable(
             "tooltip.ars_additions.memory_crystal.selected_slot",
@@ -318,13 +308,10 @@ public class MemoryCrystal extends Item implements IRadialProvider {
         tooltip.add(Component.translatable(
             "tooltip.ars_additions.memory_crystal.usage"
         ).withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.forEach(output);
     }
 
     private Optional<MemoryHandler> getHandlerFromData(CompoundTag data) {
-        return Optional.of(data)
-            .filter(tag -> tag.contains(NBT_HANDLER_ID))
-            .flatMap(tag -> Optional.ofNullable(ResourceLocation.tryParse(tag.getString(NBT_HANDLER_ID))))
-            .map(MemoryHandlerRegistry::get)
-            .flatMap(Optional::ofNullable);
+        return data.getString(NBT_HANDLER_ID).map(Identifier::tryParse).map(MemoryHandlerRegistry::get);
     }
 }

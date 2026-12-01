@@ -14,8 +14,8 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
 public class MagelightLantern extends LanternBlock implements ITickableBlock {
-    public MagelightLantern() {
-        super(Properties.of()
+    public MagelightLantern(Properties properties) {
+        super(properties
                 .mapColor(MapColor.METAL)
                 .forceSolidOn()
                 .requiresCorrectToolForDrops()
@@ -23,7 +23,7 @@ public class MagelightLantern extends LanternBlock implements ITickableBlock {
                 .sound(SoundType.LANTERN)
                 .lightLevel((b) -> b.getValue(SconceBlock.LIGHT_LEVEL))
                 .noOcclusion()
-                .pushReaction(PushReaction.DESTROY));
+                .pushReaction(PushReaction.POPPED));
     }
 
     @Override

@@ -20,7 +20,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -38,7 +37,7 @@ public class CraftingManagerMixin {
             ItemStack item = itemEntity.getItem();
             if (item.isEmpty()) return original.call(instance, entity);
 
-            @Nullable IItemHandler capability = instance.getCapability(Capabilities.ItemHandler.BLOCK, pos, null);
+            var capability = instance.getCapability(Capabilities.Item.BLOCK, pos, null);
             if (capability == null) {
                 storage.ars_additions$setOutputStorage(null);
                 return original.call(instance, entity);

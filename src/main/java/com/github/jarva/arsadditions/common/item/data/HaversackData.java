@@ -4,7 +4,6 @@ import com.github.jarva.arsadditions.setup.registry.AddonDataComponentRegistry;
 import com.google.common.collect.ImmutableList;
 import com.hollingsworth.arsnouveau.api.item.inv.FilterSet;
 import com.hollingsworth.arsnouveau.api.item.inv.FilterableItemHandler;
-import com.hollingsworth.arsnouveau.api.util.InvUtil;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Direction;
@@ -12,7 +11,6 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -37,7 +35,7 @@ public record HaversackData(GlobalPos pos, Direction side, Boolean active, List<
             GlobalPos.STREAM_CODEC, HaversackData::pos,
             Direction.STREAM_CODEC, HaversackData::side,
             ByteBufCodecs.BOOL, HaversackData::active,
-            ItemStack.LIST_STREAM_CODEC, HaversackData::items,
+            ItemStack.OPTIONAL_STREAM_CODEC.apply(ByteBufCodecs.list()), HaversackData::items,
             ByteBufCodecs.BOOL, HaversackData::loaded,
             HaversackData::new
     );
@@ -87,10 +85,9 @@ public record HaversackData(GlobalPos pos, Direction side, Boolean active, List<
 
     @Nullable
     public FilterableItemHandler getItemHandler(Player player) {
-        MinecraftServer server = player.getServer();
-        if (server == null) return null;
+        if (!(player.level() instanceof ServerLevel sourceLevel)) return null;
 
-        ServerLevel level = server.getLevel(pos.dimension());
+        ServerLevel level = sourceLevel.getServer().getLevel(pos.dimension());
         if (level == null) return null;
 
         if (!level.isLoaded(pos.pos())) return null;
@@ -98,6 +95,7 @@ public record HaversackData(GlobalPos pos, Direction side, Boolean active, List<
         BlockEntity be = level.getBlockEntity(pos.pos());
         if (be == null) return null;
 
-        return new FilterableItemHandler(level.getCapability(Capabilities.ItemHandler.BLOCK, pos.pos(), side), FilterSet.forPosition(level,pos.pos()));
+        var handler = level.getCapability(Capabilities.Item.BLOCK, pos.pos(), side);
+        return handler == null ? null : new FilterableItemHandler(handler, FilterSet.forPosition(level, pos.pos()));
     }
 }

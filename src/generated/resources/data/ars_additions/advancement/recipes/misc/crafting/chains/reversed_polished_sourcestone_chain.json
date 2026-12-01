@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "ars_additions:crafting/chains/reversed_polished_sourcestone_chain"
+        "recipes": "ars_additions:crafting/chains/reversed_polished_sourcestone_chain"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

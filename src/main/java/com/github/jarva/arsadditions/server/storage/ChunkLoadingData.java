@@ -2,7 +2,6 @@ package com.github.jarva.arsadditions.server.storage;
 
 import com.github.jarva.arsadditions.ArsAdditions;
 import com.github.jarva.arsadditions.setup.config.ServerConfig;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.LongTag;
@@ -12,15 +11,21 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
 import net.neoforged.neoforge.common.world.chunk.TicketHelper;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class ChunkLoadingData extends SavedData {
+    private static final String FILE_NAME = "chunkloading_data";
+    private static final SavedDataType<ChunkLoadingData> TYPE =
+            new SavedDataType<>(ArsAdditions.prefix(FILE_NAME), ChunkLoadingData::create,
+                    CompoundTag.CODEC.xmap(ChunkLoadingData::load, ChunkLoadingData::save));
     private static final String VERSION_KEY = "version";
     private static final int CURRENT_VERSION = 1;
 
@@ -52,14 +57,14 @@ public class ChunkLoadingData extends SavedData {
         return updated;
     }
 
-    @Override
-    public @NotNull CompoundTag save(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider provider) {
+    private CompoundTag save() {
+        CompoundTag tag = new CompoundTag();
         tag.putInt(VERSION_KEY, version);
         for (Map.Entry<UUID, Set<ChunkPos>> entry : chunks.entrySet()) {
             ListTag chunkList = new ListTag();
             List<LongTag> tags = entry.getValue()
                     .stream()
-                    .map(ChunkPos::toLong)
+                    .map(ChunkPos::pack)
                     .map(LongTag::valueOf)
                     .toList();
             chunkList.addAll(tags);
@@ -72,16 +77,16 @@ public class ChunkLoadingData extends SavedData {
         return new ChunkLoadingData();
     }
 
-    public static ChunkLoadingData load(CompoundTag tag, HolderLookup.@NotNull Provider provider) {
+    public static ChunkLoadingData load(CompoundTag tag) {
         ChunkLoadingData data = ChunkLoadingData.create();
-        data.version = tag.getInt(VERSION_KEY);
-        List<UUID> uuids = tag.getAllKeys().stream().filter(key -> !key.equals(VERSION_KEY)).map(UUID::fromString).toList();
+        data.version = tag.getIntOr(VERSION_KEY, 0);
+        List<UUID> uuids = tag.keySet().stream().filter(key -> !key.equals(VERSION_KEY)).map(UUID::fromString).toList();
         for (UUID uuid : uuids) {
             Set<ChunkPos> chunks = new HashSet<>();
-            ListTag longs = tag.getList(uuid.toString(), Tag.TAG_LONG);
+            ListTag longs = tag.getListOrEmpty(uuid.toString());
             for (Tag longChunk : longs) {
                 if (longChunk instanceof LongTag longTag) {
-                    chunks.add(new ChunkPos(longTag.getAsLong()));
+                    chunks.add(ChunkPos.unpack(longTag.longValue()));
                 }
             }
             data.chunks.put(uuid, chunks);
@@ -90,7 +95,14 @@ public class ChunkLoadingData extends SavedData {
     }
 
     public static ChunkLoadingData getData(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(new Factory<>(ChunkLoadingData::create, ChunkLoadingData::load), "chunkloading_data");
+        var world = level.getServer().getWorldPath(LevelResource.ROOT);
+        var dimension = level.dimension();
+        var targetFolder = DimensionType.getStorageFolder(dimension, world).resolve("data");
+        var originalFolder = dimension == Level.OVERWORLD ? world.resolve("data")
+                : dimension == Level.NETHER ? world.resolve("DIM-1/data")
+                : dimension == Level.END ? world.resolve("DIM1/data") : targetFolder;
+        return LegacyStorage.getOrImport(level, level.getDataStorage(), TYPE, targetFolder,
+                targetFolder.resolve(FILE_NAME + ".dat"), originalFolder.resolve(FILE_NAME + ".dat"));
     }
 
     public static Map<ResourceKey<Level>, Set<ChunkPos>> getChunks(MinecraftServer server, UUID uuid) {
@@ -119,7 +131,7 @@ public class ChunkLoadingData extends SavedData {
         boolean updated = getData(level).updateChunk(uuid, pos, shouldLoad);
         if (updated) {
             logInfo(shouldLoad, pos, uuid);
-            TICKET_CONTROLLER.forceChunk(level, uuid, pos.x, pos.z, shouldLoad, true);
+            TICKET_CONTROLLER.forceChunk(level, uuid, pos.x(), pos.z(), shouldLoad, true);
         }
         return updated;
     }
@@ -130,7 +142,7 @@ public class ChunkLoadingData extends SavedData {
             if (dim == null) continue;
             for (ChunkPos chunk : entry.getValue()) {
                 logInfo(shouldLoad, chunk, uuid);
-                TICKET_CONTROLLER.forceChunk(dim, uuid, chunk.x, chunk.z, shouldLoad, true);
+                TICKET_CONTROLLER.forceChunk(dim, uuid, chunk.x(), chunk.z(), shouldLoad, true);
             }
         }
     }
@@ -140,14 +152,14 @@ public class ChunkLoadingData extends SavedData {
 
         // Migrate from vanilla forced chunks (version 0 -> 1)
         if (data.version == 0) {
-            ArsAdditions.LOGGER.info("[Chunk Loader] Migrating vanilla forced chunks for dimension {}", level.dimension().location());
+            ArsAdditions.LOGGER.info("[Chunk Loader] Migrating vanilla forced chunks for dimension {}", level.dimension().identifier());
             for (Map.Entry<UUID, Set<ChunkPos>> entry : data.chunks.entrySet()) {
                 UUID uuid = entry.getKey();
                 for (ChunkPos pos : entry.getValue()) {
-                    if (level.getForcedChunks().contains(pos.toLong())) {
-                        level.setChunkForced(pos.x, pos.z, false);
+                    if (level.getForceLoadedChunks().contains(pos.pack())) {
+                        level.setChunkForced(pos.x(), pos.z(), false);
                     }
-                    TICKET_CONTROLLER.forceChunk(level, uuid, pos.x, pos.z, true, true);
+                    TICKET_CONTROLLER.forceChunk(level, uuid, pos.x(), pos.z(), true, true);
                 }
             }
             data.version = CURRENT_VERSION;

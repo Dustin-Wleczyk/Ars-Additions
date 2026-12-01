@@ -34,11 +34,11 @@ public record SendLocalWeatherStatus(ChunkPos pos, WeatherStatus status) impleme
 
         ChunkPos pos = packet.pos;
 
-        LevelChunk chunk = player.level().getChunk(pos.x, pos.z);
+        LevelChunk chunk = player.level().getChunk(pos.x(), pos.z());
         if (chunk == null) return;
 
         if (packet.status != WeatherStatus.NONE) {
-            ArsAdditions.LOGGER.info("Received status {} for chunk {}, {}", packet.status, pos.x, pos.z);
+            ArsAdditions.LOGGER.info("Received status {} for chunk {}, {}", packet.status, pos.x(), pos.z());
         }
 
         if (packet.status == WeatherStatus.NONE) {

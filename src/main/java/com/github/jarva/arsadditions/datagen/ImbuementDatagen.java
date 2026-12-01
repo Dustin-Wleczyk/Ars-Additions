@@ -35,7 +35,7 @@ public class ImbuementDatagen extends ImbuementRecipeProvider {
 
             for (ImbuementRecipe g : this.recipes) {
                 Path path = getRecipePath(this.output, g.id.getPath());
-                futures.add(DataProvider.saveStable(pOutput, registry, ImbuementRecipe.CODEC, g, path));
+                futures.add(DataProvider.saveStable(pOutput, registry, net.minecraft.world.item.crafting.Recipe.DIRECT_CODEC, g, path));
             }
             return CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]));
         });

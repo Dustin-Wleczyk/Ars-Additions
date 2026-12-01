@@ -2,18 +2,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "e": {
-      "item": "minecraft:ender_pearl"
-    },
-    "g": {
-      "item": "minecraft:gold_ingot"
-    },
-    "m": {
-      "item": "minecraft:purple_wool"
-    },
-    "s": {
-      "item": "minecraft:string"
-    }
+    "e": "minecraft:ender_pearl",
+    "g": "minecraft:gold_ingot",
+    "m": "minecraft:purple_wool",
+    "s": "minecraft:string"
   },
   "pattern": [
     "sgs",

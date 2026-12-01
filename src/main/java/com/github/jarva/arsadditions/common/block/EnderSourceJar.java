@@ -1,5 +1,7 @@
 package com.github.jarva.arsadditions.common.block;
 
+import com.github.jarva.arsadditions.setup.registry.AddonBlockRegistry;
+import com.github.jarva.arsadditions.setup.registry.names.AddonBlockNames;
 import com.github.jarva.arsadditions.common.block.tile.EnderSourceJarTile;
 import com.github.jarva.arsadditions.server.storage.EnderSourceData;
 import com.github.jarva.arsadditions.common.util.FillUtil;
@@ -18,7 +20,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class EnderSourceJar extends SourceJar implements ITickableBlock {
     public EnderSourceJar() {
-        super(TickableModBlock.defaultProperties().noOcclusion(), "ender_source_jar");
+        super(TickableModBlock.defaultProperties().setId(AddonBlockRegistry.blockId(AddonBlockNames.ENDER_SOURCE_JAR)).noOcclusion(), "ender_source_jar");
     }
 
     @Override
@@ -29,7 +31,7 @@ public class EnderSourceJar extends SourceJar implements ITickableBlock {
     @Override
     public @NotNull BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockState bs = super.getStateForPlacement(context);
-        if (context.getPlayer() == null || context.getLevel().isClientSide) return bs;
+        if (context.getPlayer() == null || context.getLevel().isClientSide()) return bs;
 
         int source = EnderSourceData.getSource(context.getLevel().getServer(), context.getPlayer().getUUID());
         if (source == 0) return bs;

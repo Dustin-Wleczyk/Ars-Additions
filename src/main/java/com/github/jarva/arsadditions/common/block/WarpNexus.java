@@ -1,5 +1,7 @@
 package com.github.jarva.arsadditions.common.block;
 
+import com.github.jarva.arsadditions.setup.registry.AddonBlockRegistry;
+import com.github.jarva.arsadditions.setup.registry.names.AddonBlockNames;
 import com.github.jarva.arsadditions.common.block.tile.WarpNexusTile;
 import com.github.jarva.arsadditions.common.menu.WarpNexusMenu;
 import com.github.jarva.arsadditions.setup.networking.OpenNexusPacket;
@@ -9,6 +11,8 @@ import com.hollingsworth.arsnouveau.common.items.SpellBook;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Prediction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,7 +21,8 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -31,7 +36,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.github.jarva.arsadditions.common.menu.WarpNexusInventory;
 import org.jetbrains.annotations.Nullable;
 
 public class WarpNexus extends Block implements EntityBlock, ITickableBlock {
@@ -39,7 +44,7 @@ public class WarpNexus extends Block implements EntityBlock, ITickableBlock {
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public WarpNexus() {
-        super(Properties.of().sound(SoundType.STONE).strength(3.0f, 6.0f).lightLevel((b) -> 8).noOcclusion().pushReaction(PushReaction.BLOCK).mapColor(MapColor.STONE));
+        super(Properties.of().setId(AddonBlockRegistry.blockId(AddonBlockNames.WARP_NEXUS)).sound(SoundType.STONE).strength(3.0f, 6.0f).lightLevel((b) -> 8).noOcclusion().pushReaction(PushReaction.IMMOVEABLE).mapColor(MapColor.STONE));
         this.registerDefaultState(
                 this.stateDefinition.any()
                         .setValue(HALF, DoubleBlockHalf.LOWER)
@@ -55,11 +60,11 @@ public class WarpNexus extends Block implements EntityBlock, ITickableBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        return use(state, level, pos, player).result();
+        return use(state, level, pos, player);
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         return use(state, level, pos, player);
     }
 
@@ -69,7 +74,7 @@ public class WarpNexus extends Block implements EntityBlock, ITickableBlock {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         BlockPos above = pos.above();
-        if (pos.getY() >= level.getMaxBuildHeight() - 1) {
+        if (level.isOutsideBuildHeight(above)) {
             return null;
         }
         if (!level.getBlockState(above).canBeReplaced(context)) {
@@ -82,24 +87,24 @@ public class WarpNexus extends Block implements EntityBlock, ITickableBlock {
         return state.setValue(WATERLOGGED, fluidState.is(Fluids.WATER));
     }
 
-    public ItemInteractionResult use(BlockState state, Level level, BlockPos pos, Player player) {
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player) {
         WarpNexusTile be = WarpNexusTile.getWarpNexus(level, pos).orElse(null);
 
-        if (be == null) return ItemInteractionResult.FAIL;
+        if (be == null) return InteractionResult.FAIL;
 
         if (!be.getStack().isEmpty()) {
             if (player instanceof ServerPlayer serverPlayer) {
                 ItemStack item = be.removeItemNoUpdate(0);
                 if (!serverPlayer.getInventory().add(item)) {
-                    serverPlayer.drop(item, false);
+                    serverPlayer.drop(item, false, Prediction.SERVER_ONLY);
                 }
             }
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         if (player.isSecondaryUseActive()) {
             if (player.getMainHandItem().getItem() instanceof SpellBook) {
-                return ItemInteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
             }
             if (player instanceof ServerPlayer serverPlayer) {
                 serverPlayer.openMenu(state.getMenuProvider(level, be.getBlockPos()));
@@ -107,14 +112,14 @@ public class WarpNexus extends Block implements EntityBlock, ITickableBlock {
         } else {
             OpenNexusPacket.openNexus(player, be.getBlockPos());
         }
-        return ItemInteractionResult.CONSUME;
+        return InteractionResult.CONSUME;
     }
 
     @Nullable
     @Override
     public MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
         return new SimpleMenuProvider((i, inventory, player) -> {
-            ItemStackHandler itemStackHandler = player.getData(AddonAttachmentRegistry.WARP_NEXUS_INVENTORY);
+            WarpNexusInventory itemStackHandler = player.getData(AddonAttachmentRegistry.WARP_NEXUS_INVENTORY);
             return new WarpNexusMenu(i, inventory, ContainerLevelAccess.create(level, pos), itemStackHandler);
         }, Component.translatable("block.ars_additions.warp_nexus"));
     }
@@ -127,20 +132,20 @@ public class WarpNexus extends Block implements EntityBlock, ITickableBlock {
 
     @Override
     public RenderShape getRenderShape(BlockState state) {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
+        return RenderShape.INVISIBLE;
     }
 
     @Override
-    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+    public BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
         if (state.getValue(WATERLOGGED)) {
-            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
         DoubleBlockHalf doubleBlockHalf = state.getValue(HALF);
         if (direction.getAxis() == Direction.Axis.Y && doubleBlockHalf == DoubleBlockHalf.LOWER == (direction == Direction.UP)) {
             return neighborState.is(this) && neighborState.getValue(HALF) != doubleBlockHalf ? state : Blocks.AIR.defaultBlockState();
         } else {
-            return doubleBlockHalf == DoubleBlockHalf.LOWER && direction == Direction.DOWN && !state.canSurvive(level, pos) ? Blocks.AIR.defaultBlockState() : super.updateShape(state, direction, neighborState, level, pos, neighborPos);
+            return doubleBlockHalf == DoubleBlockHalf.LOWER && direction == Direction.DOWN && !state.canSurvive(level, pos) ? Blocks.AIR.defaultBlockState() : super.updateShape(state, level, ticks, pos, direction, neighborPos, neighborState, random);
         }
     }
 

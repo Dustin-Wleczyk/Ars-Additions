@@ -9,7 +9,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.world.item.ArmorItem;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
@@ -28,7 +28,7 @@ public class AlterationTableMixin {
         ArmorPerkHolder def = original.call(stack);
 
         boolean override = stack.getOrDefault(AddonDataComponentRegistry.OVERRIDE_PERKS, false);
-        if (!(stack.getItem() instanceof ArmorItem) || (stack.has(DataComponentRegistry.ARMOR_PERKS) && !override)) {
+        if (!stack.is(ItemTags.ARMOR_ENCHANTABLE) || (stack.has(DataComponentRegistry.ARMOR_PERKS) && !override)) {
             EnchantmentHelper.updateEnchantments(stack, (mutable) -> {
                 mutable.removeIf(enchantment -> enchantment.is(SPELLWEAVE_ENCHANTMENT));
             });

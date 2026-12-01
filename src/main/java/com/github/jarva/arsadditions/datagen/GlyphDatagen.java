@@ -6,25 +6,23 @@ import com.github.jarva.arsadditions.common.glyph.MethodRetaliate;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.registry.RitualRegistry;
 import com.hollingsworth.arsnouveau.api.spell.AbstractSpellPart;
-import com.hollingsworth.arsnouveau.common.crafting.recipes.GlyphRecipe;
 import com.hollingsworth.arsnouveau.common.datagen.GlyphRecipeProvider;
 import com.hollingsworth.arsnouveau.common.lib.RitualLib;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
+import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
-import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.enchantment.EnchantmentInstance;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ItemLike;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 import static com.hollingsworth.arsnouveau.setup.registry.RegistryHelper.getRegistryName;
@@ -39,31 +37,23 @@ public class GlyphDatagen extends GlyphRecipeProvider {
 
     @Override
     public void collectJsons(CachedOutput cache) {
-        lookupProvider.thenAccept(provider -> {
-            addRecipe(MethodRetaliate.INSTANCE, i(Items.NETHERITE_SWORD), i(EnchantedBookItem.createForEnchantment(new EnchantmentInstance(provider.holderOrThrow(Enchantments.THORNS), 3))));
-        });
-        addRecipe(MethodRecall.INSTANCE, i(ItemsRegistry.CONJURATION_ESSENCE), i(Items.ENDER_PEARL), i(ItemsRegistry.SCRYER_SCROLL), i(ItemsRegistry.SCRY_CASTER));
-        addRecipe(EffectMark.INSTANCE, i(ItemsRegistry.MANIPULATION_ESSENCE), i(Items.ENDER_PEARL), i(BlockRegistry.MOB_JAR), i(RitualRegistry.getRitualItemMap().get(ArsNouveau.prefix(RitualLib.CONTAINMENT))));
-
-        for (GlyphRecipe recipe : recipes) {
-            Path path = getScribeGlyphPath(output, recipe.output.getItem());
-            saveStable(cache, GlyphRecipe.CODEC.encodeStart(JsonOps.INSTANCE, recipe).getOrThrow(), path);
-        }
+        addRecipe(cache, MethodRetaliate.INSTANCE, i(Items.NETHERITE_SWORD), i(Items.ENCHANTED_BOOK));
+        addRecipe(cache, MethodRecall.INSTANCE, i(ItemsRegistry.CONJURATION_ESSENCE), i(Items.ENDER_PEARL), i(ItemsRegistry.SCRYER_SCROLL), i(ItemsRegistry.SCRY_CASTER));
+        addRecipe(cache, EffectMark.INSTANCE, i(ItemsRegistry.MANIPULATION_ESSENCE), i(Items.ENDER_PEARL), i(BlockRegistry.MOB_JAR), i(RitualRegistry.getRitualItemMap().get(ArsNouveau.prefix(RitualLib.CONTAINMENT))));
     }
 
-    public Ingredient i(ItemLike item) {
-        return Ingredient.of(item);
-    }
-    public Ingredient i(ItemStack item) {
+    private Ingredient i(ItemLike item) {
         return Ingredient.of(item);
     }
 
-    public void addRecipe(AbstractSpellPart part, Ingredient... items) {
-        GlyphRecipe recipe = get(part);
-        for (Ingredient item : items ) {
-            recipe.withIngredient(item);
-        }
-        recipes.add(recipe);
+    private void addRecipe(CachedOutput cache, AbstractSpellPart part, Ingredient... ingredients) {
+        var ops = lookupProvider.join().createSerializationContext(JsonOps.INSTANCE);
+        JsonObject recipe = new JsonObject();
+        recipe.addProperty("type", "ars_nouveau:glyph");
+        recipe.addProperty("exp", getExpFromTier(part));
+        recipe.add("inputs", Ingredient.CODEC.listOf().encodeStart(ops, List.of(ingredients)).getOrThrow());
+        recipe.add("output", ItemStackTemplate.CODEC.encodeStart(ops, new ItemStackTemplate(part.glyphItem)).getOrThrow());
+        saveStable(cache, recipe, getScribeGlyphPath(output, part.glyphItem));
     }
 
     protected static Path getScribeGlyphPath(Path pathIn, Item glyph) {

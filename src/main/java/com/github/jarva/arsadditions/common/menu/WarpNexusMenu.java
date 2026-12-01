@@ -12,14 +12,12 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
 import org.jetbrains.annotations.NotNull;
 
 public class WarpNexusMenu  extends AbstractContainerMenu {
     private final ContainerLevelAccess access;
 
-    public WarpNexusMenu(int containerId, Inventory playerInv, ContainerLevelAccess access, ItemStackHandler inventory) {
+    public WarpNexusMenu(int containerId, Inventory playerInv, ContainerLevelAccess access, WarpNexusInventory inventory) {
         super(MenuType.GENERIC_3x3, containerId);
 
         this.access = access;
@@ -28,10 +26,10 @@ public class WarpNexusMenu  extends AbstractContainerMenu {
         createPlayerHotbar(playerInv);
     }
 
-    private void createWarpNexusInventory(ItemStackHandler handler) {
+    private void createWarpNexusInventory(WarpNexusInventory handler) {
         for(int row = 0; row < 3; ++row) {
             for(int column = 0; column < 3; ++column) {
-                this.addSlot(new SlotItemHandler(handler, column + row * 3, 62 + column * 18, 17 + row * 18) {
+                this.addSlot(new Slot(handler, column + row * 3, 62 + column * 18, 17 + row * 18) {
                     @Override
                     public boolean mayPlace(@NotNull ItemStack stack) {
                         boolean isWarpScroll = stack.is(ItemsRegistry.WARP_SCROLL.get()) || stack.is(ItemsRegistry.STABLE_WARP_SCROLL.get()) || stack.is(AddonItemRegistry.NEXUS_WARP_SCROLL.get());

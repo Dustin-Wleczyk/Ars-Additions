@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "ars_additions:handy_haversack"
-    }
+    "ars_additions:handy_haversack"
   ],
   "result": {
     "count": 1,

@@ -1,5 +1,6 @@
 package com.github.jarva.arsadditions.setup.registry;
 
+import com.github.jarva.arsadditions.mixin.wixie.BlockRegistryAccessor;
 import com.github.jarva.arsadditions.ArsAdditions;
 import com.github.jarva.arsadditions.client.renderers.tile.WarpNexusRenderer;
 import com.github.jarva.arsadditions.common.block.*;
@@ -12,9 +13,10 @@ import com.hollingsworth.arsnouveau.common.lib.LibBlockNames;
 import com.hollingsworth.arsnouveau.setup.registry.BlockEntityTypeRegistryWrapper;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistryWrapper;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import com.geckolib.renderer.GeoItemRenderer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -52,23 +54,23 @@ public class AddonBlockRegistry {
     public static BlockEntityTypeRegistryWrapper<SourceSpawnerTile> SOURCE_SPAWNER_TILE;
 
     static {
-        WIXIE_ENCHANTING = registerBlockAndItem(AddonBlockNames.ENCHANTING_WIXIE_CAULDRON, EnchantingWixieCauldron::new, (block) -> new RendererBlockItem(block.get(), defaultItemProperties()) {
+        WIXIE_ENCHANTING = registerBlockAndItem(AddonBlockNames.ENCHANTING_WIXIE_CAULDRON, AddonBlockRegistry::createEnchantingWixieCauldron, (block) -> new RendererBlockItem(block.get(), defaultItemProperties(AddonBlockNames.ENCHANTING_WIXIE_CAULDRON)) {
             @Override
-            public Supplier<BlockEntityWithoutLevelRenderer> getRenderer() {
+            public Supplier<GeoItemRenderer<?>> getRenderer() {
                 return GenericTileRenderer.getISTER("enchanting_apparatus");
             }
         });
         WIXIE_ENCHANTING_TILE = registerTile(AddonBlockNames.ENCHANTING_WIXIE_CAULDRON, EnchantingWixieCauldronTile::new, () -> new Block[]{WIXIE_ENCHANTING.get()});
 
-        ENDER_SOURCE_JAR = registerBlockAndItem(AddonBlockNames.ENDER_SOURCE_JAR, EnderSourceJar::new, (block) -> new EnderSourceJarItem(block.get(), defaultItemProperties()));
+        ENDER_SOURCE_JAR = registerBlockAndItem(AddonBlockNames.ENDER_SOURCE_JAR, EnderSourceJar::new, (block) -> new EnderSourceJarItem(block.get(), defaultItemProperties(AddonBlockNames.ENDER_SOURCE_JAR)));
         ENDER_SOURCE_JAR_TILE = registerTile(AddonBlockNames.ENDER_SOURCE_JAR, EnderSourceJarTile::new, () -> new Block[]{ENDER_SOURCE_JAR.get()});
 
         SOURCE_SPAWNER = registerBlockAndItem(AddonBlockNames.SOURCE_SPAWNER, SourceSpawner::new);
         SOURCE_SPAWNER_TILE = registerTile(AddonBlockNames.SOURCE_SPAWNER, SourceSpawnerTile::new, () -> new Block[]{SOURCE_SPAWNER.get()});
 
-        WARP_NEXUS = registerBlockAndItem(AddonBlockNames.WARP_NEXUS, WarpNexus::new, (block) -> new RendererBlockItem(block.get(), defaultItemProperties()) {
+        WARP_NEXUS = registerBlockAndItem(AddonBlockNames.WARP_NEXUS, WarpNexus::new, (block) -> new RendererBlockItem(block.get(), defaultItemProperties(AddonBlockNames.WARP_NEXUS)) {
             @Override
-            public Supplier<BlockEntityWithoutLevelRenderer> getRenderer() {
+            public Supplier<GeoItemRenderer<?>> getRenderer() {
                 return WarpNexusRenderer::getISTER;
             }
         });
@@ -88,14 +90,14 @@ public class AddonBlockRegistry {
 
     private static void registerCarpets() {
         for (String carpet : AddonBlockNames.CARPETS) {
-            registerBlockAndItem(carpet, () -> new CarpetBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.BLACK_CARPET)));
+            registerBlockAndItem(carpet, () -> new CarpetBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CARPET.black()).setId(blockId(carpet))));
         }
     }
 
     private static void registerDecorativeSourcestone() {
         for (String sourcestone : AddonBlockNames.DECORATIVE_SOURCESTONES) {
             registerBlockAndItem(sourcestone, () -> new Block(
-                    BlockBehaviour.Properties.ofFullCopy(BlockRegistry.getBlock(LibBlockNames.SOURCESTONE))
+                    BlockBehaviour.Properties.ofFullCopy(BlockRegistry.getBlock(LibBlockNames.SOURCESTONE)).setId(blockId(sourcestone))
             ));
         }
     }
@@ -103,7 +105,7 @@ public class AddonBlockRegistry {
     private static void registerTrapdoors() {
         for (String trapdoor : AddonBlockNames.TRAPDOORS) {
             registerBlockAndItem(trapdoor, () ->
-                    new TrapDoorBlock(BlockSetType.STONE, BlockBehaviour.Properties.ofFullCopy(BlockRegistry.getBlock(LibBlockNames.ARCHWOOD_TRAPDOOR)))
+                    new TrapDoorBlock(BlockSetType.STONE, BlockBehaviour.Properties.ofFullCopy(BlockRegistry.getBlock(LibBlockNames.ARCHWOOD_TRAPDOOR)).setId(blockId(trapdoor)))
             );
         }
     }
@@ -111,27 +113,27 @@ public class AddonBlockRegistry {
     private static void registerDoors() {
         for (String door : AddonBlockNames.DOORS) {
             registerBlockAndItem(door, () ->
-                    new DoorBlock(BlockSetType.STONE, BlockBehaviour.Properties.ofFullCopy(BlockRegistry.getBlock(LibBlockNames.ARCHWOOD_DOOR)))
+                    new DoorBlock(BlockSetType.STONE, BlockBehaviour.Properties.ofFullCopy(BlockRegistry.getBlock(LibBlockNames.ARCHWOOD_DOOR)).setId(blockId(door)))
             );
         }
     }
 
     private static void registerChains() {
         for (String chain : AddonBlockNames.CHAINS) {
-            registerBlockAndItem(chain, () -> new ChainBlock(BlockBehaviour.Properties.of().forceSolidOn().requiresCorrectToolForDrops().strength(5.0F, 6.0F).sound(SoundType.CHAIN).noOcclusion()));
+            registerBlockAndItem(chain, () -> new ChainBlock(BlockBehaviour.Properties.of().setId(blockId(chain)).forceSolidOn().requiresCorrectToolForDrops().strength(5.0F, 6.0F).sound(SoundType.CHAIN).noOcclusion()));
         }
     }
 
     private static void registerMagelightLanterns() {
         for (String lantern : AddonBlockNames.MAGELIGHT_LANTERNS) {
-            registerBlockAndItem(lantern, MagelightLantern::new);
+            registerBlockAndItem(lantern, () -> new MagelightLantern(BlockBehaviour.Properties.of().setId(blockId(lantern))));
         }
     }
 
     private static void registerLanterns() {
         for (String lantern : AddonBlockNames.LANTERNS) {
             registerBlockAndItem(lantern, () -> new LanternBlock(
-                    BlockBehaviour.Properties.of()
+                    BlockBehaviour.Properties.of().setId(blockId(lantern))
                             .mapColor(MapColor.METAL)
                             .forceSolidOn()
                             .requiresCorrectToolForDrops()
@@ -139,7 +141,7 @@ public class AddonBlockRegistry {
                             .sound(SoundType.LANTERN)
                             .lightLevel((arg) -> 15)
                             .noOcclusion()
-                            .pushReaction(PushReaction.DESTROY)
+                            .pushReaction(PushReaction.POPPED)
             ));
         }
     }
@@ -147,7 +149,7 @@ public class AddonBlockRegistry {
     private static void registerWalls() {
         for (String wall : AddonBlockNames.WALLS) {
             registerBlockAndItem(wall, () -> new WallBlock(
-                    BlockBehaviour.Properties.ofFullCopy(BlockRegistry.getBlock(LibBlockNames.SOURCESTONE))
+                    BlockBehaviour.Properties.ofFullCopy(BlockRegistry.getBlock(LibBlockNames.SOURCESTONE)).setId(blockId(wall))
                             .forceSolidOn()
             ));
         }
@@ -157,16 +159,16 @@ public class AddonBlockRegistry {
         for (String button : AddonBlockNames.BUTTONS) {
             registerBlockAndItem(button, () -> new ButtonBlock(
                     BlockSetType.STONE, 20,
-                    BlockBehaviour.Properties.of()
-                            .noCollission()
+                    BlockBehaviour.Properties.of().setId(blockId(button))
+                            .noCollision()
                             .strength(0.5f)
-                            .pushReaction(PushReaction.DESTROY)
+                            .pushReaction(PushReaction.POPPED)
             ));
         }
     }
 
     public static BlockItem getDefaultBlockItem(Block block) {
-        return new BlockItem(block, defaultItemProperties());
+        return new BlockItem(block, defaultItemProperties(BuiltInRegistries.BLOCK.getKey(block).getPath()));
     }
 
     public static <T extends Block> BlockRegistryWrapper<T> registerBlockAndItem(String name, Supplier<T> blockSupp) {
@@ -181,11 +183,31 @@ public class AddonBlockRegistry {
     }
 
     public static <T extends BlockEntity> BlockEntityTypeRegistryWrapper<T> registerTile(String regName, BlockEntityType.BlockEntitySupplier<T> tile, Supplier<Block[]> block){
-        return new BlockEntityTypeRegistryWrapper<>(BLOCK_ENTITIES.register(regName, () -> BlockEntityType.Builder.of(tile, block.get()).build(null)));
+        return new BlockEntityTypeRegistryWrapper<>(BLOCK_ENTITIES.register(regName, () -> new BlockEntityType<>(tile, block.get())));
+    }
+
+    private static EnchantingWixieCauldron createEnchantingWixieCauldron() {
+        // The host's no-argument constructor reads its registry scope for the native ID.
+        var registrationId = BlockRegistryAccessor.ars_additions$registrationId();
+        ResourceKey<Block> previous = registrationId.get();
+        registrationId.set(blockId(AddonBlockNames.ENCHANTING_WIXIE_CAULDRON));
+        try {
+            return new EnchantingWixieCauldron();
+        } finally {
+            if (previous == null) {
+                registrationId.remove();
+            } else {
+                registrationId.set(previous);
+            }
+        }
+    }
+
+    public static ResourceKey<Block> blockId(String name) {
+        return ResourceKey.create(Registries.BLOCK, ArsAdditions.prefix(name));
     }
 
     public static Block getBlock(String s) {
-        return BuiltInRegistries.BLOCK.get(ArsAdditions.prefix(s));
+        return BuiltInRegistries.BLOCK.getValue(ArsAdditions.prefix(s));
     }
 
     public static Block[] getBlocks(String[] names) {

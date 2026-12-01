@@ -2,18 +2,10 @@
   "type": "ars_nouveau:glyph",
   "exp": 160,
   "inputs": [
-    {
-      "item": "ars_nouveau:manipulation_essence"
-    },
-    {
-      "item": "minecraft:ender_pearl"
-    },
-    {
-      "item": "ars_nouveau:mob_jar"
-    },
-    {
-      "item": "ars_nouveau:ritual_containment"
-    }
+    "ars_nouveau:manipulation_essence",
+    "minecraft:ender_pearl",
+    "ars_nouveau:mob_jar",
+    "ars_nouveau:ritual_containment"
   ],
   "output": {
     "count": 1,

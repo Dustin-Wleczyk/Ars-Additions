@@ -18,7 +18,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
@@ -30,7 +30,7 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 import java.util.Optional;
 
-public record BulkScribingRecipe(ResourceLocation id) implements IImbuementRecipe {
+public record BulkScribingRecipe(Identifier id) implements IImbuementRecipe {
 
     @Override
     public boolean matches(ImbuementTile imbuementTile, Level pLevel) {
@@ -94,22 +94,17 @@ public record BulkScribingRecipe(ResourceLocation id) implements IImbuementRecip
     }
 
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return false;
-    }
-
-    @Override
     public ItemStack getResultItem(HolderLookup.Provider provider) {
         return ItemStack.EMPTY;
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<BulkScribingRecipe> getSerializer() {
         return AddonRecipeRegistry.BULK_SCRIBING_SERIALIZER.get();
     }
 
     @Override
-    public RecipeType<?> getType() {
+    public RecipeType<BulkScribingRecipe> getType() {
         return AddonRecipeRegistry.BULK_SCRIBING_TYPE.get();
     }
 
@@ -132,21 +127,15 @@ public record BulkScribingRecipe(ResourceLocation id) implements IImbuementRecip
         return Component.translatable("tooltip.ars_additions.imbued_spell_parchment.scribing_progress", progress).withStyle(ChatFormatting.GOLD);
     }
 
-    public static class Serializer implements RecipeSerializer<BulkScribingRecipe> {
+    public static class Serializer {
         public static final MapCodec<BulkScribingRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                ResourceLocation.CODEC.fieldOf("id").forGetter(BulkScribingRecipe::id)
+                Identifier.CODEC.fieldOf("id").forGetter(BulkScribingRecipe::id)
         ).apply(instance, BulkScribingRecipe::new));
 
-        public static final StreamCodec<RegistryFriendlyByteBuf, BulkScribingRecipe> STREAM_CODEC = StreamCodec.composite(ResourceLocation.STREAM_CODEC, BulkScribingRecipe::id, BulkScribingRecipe::new);
+        public static final StreamCodec<RegistryFriendlyByteBuf, BulkScribingRecipe> STREAM_CODEC = StreamCodec.composite(Identifier.STREAM_CODEC, BulkScribingRecipe::id, BulkScribingRecipe::new);
 
-        @Override
-        public MapCodec<BulkScribingRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, BulkScribingRecipe> streamCodec() {
-            return STREAM_CODEC;
+        public static RecipeSerializer<BulkScribingRecipe> create() {
+            return new RecipeSerializer<>(CODEC, STREAM_CODEC);
         }
     }
 }

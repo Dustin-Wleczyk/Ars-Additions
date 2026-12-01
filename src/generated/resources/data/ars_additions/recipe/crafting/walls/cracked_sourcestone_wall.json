@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "m": {
-      "item": "ars_additions:cracked_sourcestone"
-    }
+    "m": "ars_additions:cracked_sourcestone"
   },
   "pattern": [
     "   ",

@@ -2,6 +2,7 @@ package com.github.jarva.arsadditions.mixin.charms;
 
 import com.github.jarva.arsadditions.setup.registry.CharmRegistry;
 import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.entity.monster.piglin.PiglinAi;
 import net.minecraft.world.entity.player.Player;
@@ -15,7 +16,7 @@ import java.util.List;
 @Mixin(PiglinAi.class)
 public class PiglinAiMixin {
     @Inject(method = "angerNearbyPiglins", at = @At(value = "INVOKE", target = "Ljava/util/List;stream()Ljava/util/stream/Stream;", shift = At.Shift.BEFORE), cancellable = true)
-    private static void angerNearbyPiglins(Player player, boolean angerOnlyIfCanSee, CallbackInfo ci, @Local List<Piglin> list) {
+    private static void angerNearbyPiglins(ServerLevel level, Player player, boolean angerOnlyIfCanSee, CallbackInfo ci, @Local List<Piglin> list) {
         CharmRegistry.processCharmEvent(player, CharmRegistry.CharmType.GOLDEN, () -> angerOnlyIfCanSee && !list.isEmpty(), (entity, curio) -> {
             ci.cancel();
             return 1;

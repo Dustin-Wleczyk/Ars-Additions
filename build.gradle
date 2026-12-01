@@ -1,23 +1,40 @@
 plugins {
     id 'java-library'
+    id 'idea'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '1.0.17'
+    id 'net.neoforged.moddev' version '2.0.148'
 }
 
 tasks.named('wrapper', Wrapper).configure {
     distributionType = Wrapper.DistributionType.BIN
 }
 
+tasks.named('processResources') {
+    from('src/main/resources/assets/ars_additions/geo') {
+        into 'assets/ars_additions/geckolib/models'
+    }
+    from('src/main/resources/assets/ars_additions/animations') {
+        into 'assets/ars_additions/geckolib/animations'
+    }
+}
+
+def arsPortRepository = uri(providers.gradleProperty('arsPortRepository')
+        .orElse(new File(gradle.gradleUserHomeDir, 'ars-26.3-maven').absolutePath).get())
+
 repositories {
-    mavenLocal() {
-        content {
-            includeGroup "com.hollingsworth.ars_nouveau"
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'ArsMigrationSuppliers'
+                url = arsPortRepository
+            }
+        }
+        filter {
+            includeGroup 'com.hollingsworth.ars_nouveau'
+            includeGroup 'com.hollingsworth.nuggets'
         }
     }
-    maven {
-        name = 'ParchmentMC'
-        url = 'https://maven.parchmentmc.org'
-    }
+    mavenCentral()
     maven {
         name = 'GeckoLib'
         url 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
@@ -70,15 +87,27 @@ base {
     archivesName = mod_id
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+configurations.create('geckoRenderInterfaces') {
+    canBeConsumed = false
+    canBeResolved = true
+    transitive = false
+}
+
+def geckoRenderInterfaceFiles = tasks.register('extractGeckoRenderInterfaces', Sync) {
+    from({ zipTree(configurations.geckoRenderInterfaces.singleFile) }) {
+        include 'META-INF/interface_injections.json'
+    }
+    into layout.buildDirectory.dir('gecko-render-interfaces')
+}
 
 neoForge {
-    version = project.neo_version
+    interfaceInjectionData.from(geckoRenderInterfaceFiles.map {
+        new File(it.destinationDir, 'META-INF/interface_injections.json')
+    })
 
-    parchment {
-        mappingsVersion = project.parchment_mappings_version
-        minecraftVersion = project.parchment_minecraft_version
-    }
+    version = project.neo_version
 
     runs {
         client {
@@ -98,8 +127,9 @@ neoForge {
         }
 
         data {
-            data()
-            programArguments.addAll("--all", "--mod", "ars_additions", "--existing-mod", "ars_nouveau", "--existing", file("src/main/resources").absolutePath, "--output", file("src/generated/resources").absolutePath)
+            clientData()
+            gameDirectory = layout.buildDirectory.dir('run-data').get().asFile
+            programArguments.addAll("--all", "--mod", mod_id, "--output", file(providers.gradleProperty("arsAdditionsDataOutput").orElse("src/generated/resources").get()).absolutePath)
         }
 
         configureEach {
@@ -123,16 +153,18 @@ configurations {
 }
 
 dependencies {
-    implementation "com.hollingsworth.ars_nouveau:ars_nouveau-${project.minecraft_version}:${project.ars_version}"
-    compileOnly "com.hollingsworth.nuggets:nuggets-neoforge-${project.mc_version}:${project.nuggets_version}"
-
-    implementation "software.bernie.geckolib:geckolib-neoforge-${project.minecraft_version}:${project.gecko_version}"
-
-    compileOnly "mezz.jei:jei-${project.minecraft_version}-neoforge-api:${project.jei_version}"
-    implementation "mezz.jei:jei-${project.minecraft_version}-neoforge:${project.jei_version}"
-
-    implementation "top.theillusivec4.curios:curios-neoforge:${project.curios_version}+${project.minecraft_version}"
-    implementation "com.github.glitchfiend:TerraBlender-neoforge:${project.minecraft_version}-${project.terrablender_version}"
+    implementation("com.hollingsworth.ars_nouveau:ars_nouveau-${minecraft_version}:${ars_version}") {
+        transitive = false
+    }
+    compileOnly "com.hollingsworth.nuggets:nuggets-neoforge-${minecraft_version}:${nuggets_version}"
+    implementation "maven.modrinth:geckolib:${gecko_version}"
+    geckoRenderInterfaces "maven.modrinth:geckolib:${gecko_version}"
+    implementation "maven.modrinth:terrablender:${terrablender_version}"
+    runtimeOnly 'maven.modrinth:jade:dVB8U7Td'
+    implementation "top.theillusivec4.curios:curios-neoforge:${curios_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
@@ -161,12 +193,14 @@ neoForge.ideSyncTask generateModMetadata
 publishing {
     publications {
         register('mavenJava', MavenPublication) {
+            artifactId = 'Ars-Additions'
             from components.java
         }
     }
     repositories {
         maven {
-            url "file://${project.projectDir}/repo"
+            name = 'ArsPort'
+            url = arsPortRepository
         }
     }
 }

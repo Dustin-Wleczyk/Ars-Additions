@@ -17,7 +17,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -44,8 +44,8 @@ public class RitualLocateStructure extends AbstractRitual {
         double z = pos.getZ() + 0.7 * facing.getStepZ();
 
         ItemEntity itemEntity = new ItemEntity(level, x, y, z, stack);
-        double g = level.random.nextDouble() * 0.1 + 0.2;
-        itemEntity.setDeltaMovement(level.random.triangle(facing.getStepX() * g, 0.0172275 * 6), level.random.triangle(0.2, 0.0172275 * 6), level.random.triangle(facing.getStepZ() * g, 0.0172275 * 6));
+        double g = level.getRandom().nextDouble() * 0.1 + 0.2;
+        itemEntity.setDeltaMovement(level.getRandom().triangle(facing.getStepX() * g, 0.0172275 * 6), level.getRandom().triangle(0.2, 0.0172275 * 6), level.getRandom().triangle(facing.getStepZ() * g, 0.0172275 * 6));
         level.addFreshEntity(itemEntity);
     }
 
@@ -94,7 +94,7 @@ public class RitualLocateStructure extends AbstractRitual {
             BlockPos pos = pair.getFirst();
             Holder<Structure> structure = pair.getSecond();
             ItemStack wayfinder = new ItemStack(AddonItemRegistry.WAYFINDER.get(), 1);
-            structure.unwrapKey().map(key -> LangUtil.toTitleCase(key.location().getPath())).ifPresent(component -> {
+            structure.unwrapKey().map(key -> LangUtil.toTitleCase(key.identifier().getPath())).ifPresent(component -> {
                 wayfinder.set(AddonDataComponentRegistry.WAYFINDER_DATA, new WayfinderData(component));
             });
             GlobalPos global = GlobalPos.of(serverLevel.dimension(), pos);
@@ -131,9 +131,9 @@ public class RitualLocateStructure extends AbstractRitual {
         return "Locate a nearby structure based on the augments.";
     }
 
-    public static ResourceLocation RESOURCE_LOCATION = ArsAdditions.prefix("ritual_locate_structure");
+    public static Identifier RESOURCE_LOCATION = ArsAdditions.prefix("ritual_locate_structure");
     @Override
-    public ResourceLocation getRegistryName() {
+    public Identifier getRegistryName() {
         return RESOURCE_LOCATION;
     }
 }

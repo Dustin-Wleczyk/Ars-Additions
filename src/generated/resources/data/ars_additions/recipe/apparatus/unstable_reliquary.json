@@ -2,19 +2,11 @@
   "type": "ars_nouveau:enchanting_apparatus",
   "keepNbtOfReagent": false,
   "pedestalItems": [
-    {
-      "item": "ars_nouveau:conjuration_essence"
-    },
-    {
-      "item": "ars_nouveau:manipulation_essence"
-    },
-    {
-      "item": "minecraft:ender_pearl"
-    }
+    "ars_nouveau:conjuration_essence",
+    "ars_nouveau:manipulation_essence",
+    "minecraft:ender_pearl"
   ],
-  "reagent": {
-    "item": "ars_nouveau:mob_jar"
-  },
+  "reagent": "ars_nouveau:mob_jar",
   "result": {
     "count": 1,
     "id": "ars_additions:unstable_reliquary"

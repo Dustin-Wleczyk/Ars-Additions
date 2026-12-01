@@ -8,6 +8,8 @@ import com.github.jarva.arsadditions.setup.registry.CharmRegistry;
 import com.hollingsworth.arsnouveau.common.datagen.SimpleDataProvider;
 import com.hollingsworth.arsnouveau.setup.registry.ItemRegistryWrapper;
 import com.mojang.serialization.JsonOps;
+import com.hollingsworth.arsnouveau.common.datagen.ModDatagen;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.world.item.Item;
@@ -29,7 +31,7 @@ public class CharmChargingProvider extends SimpleDataProvider {
         addEntries();
         for (CharmChargingRecipe recipe : recipes) {
             Path path = getRecipePath(output, recipe.id().getPath());
-            CharmChargingRecipe.CODEC.encodeStart(JsonOps.INSTANCE, recipe).result().ifPresent(json -> {
+            Recipe.DIRECT_CODEC.encodeStart(ModDatagen.registries.join().createSerializationContext(JsonOps.INSTANCE), recipe).result().ifPresent(json -> {
                 saveStable(pOutput, json, path);
             });
         }

@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "i": {
-      "item": "minecraft:iron_nugget"
-    },
-    "m": {
-      "item": "minecraft:iron_ingot"
-    },
-    "s": {
-      "item": "ars_nouveau:source_gem"
-    }
+    "i": "minecraft:iron_nugget",
+    "m": "minecraft:iron_ingot",
+    "s": "ars_nouveau:source_gem"
   },
   "pattern": [
     "imi",

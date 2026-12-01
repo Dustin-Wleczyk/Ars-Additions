@@ -19,7 +19,7 @@ import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -52,8 +52,13 @@ public class LocateStructureRecipeCategory implements IRecipeCategory<RecipeHold
     }
 
     @Override
-    public IDrawable getBackground() {
-        return background;
+    public int getWidth() {
+        return background.getWidth();
+    }
+
+    @Override
+    public int getHeight() {
+        return background.getHeight();
     }
 
     @Override
@@ -64,7 +69,7 @@ public class LocateStructureRecipeCategory implements IRecipeCategory<RecipeHold
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<LocateStructureRecipe> recipeHolder, IFocusGroup focuses) {
         LocateStructureRecipe recipe = recipeHolder.value();
-        builder.addSlot(RecipeIngredientRole.CATALYST, (int) center.x, (int) center.y).addIngredients(Ingredient.of(RitualRegistry.getRitualItemMap().get(RitualLocateStructure.RESOURCE_LOCATION)));
+        builder.addSlot(RecipeIngredientRole.CRAFTING_STATION, (int) center.x, (int) center.y).addIngredients(Ingredient.of(RitualRegistry.getRitualItemMap().get(RitualLocateStructure.RESOURCE_LOCATION)));
 
         List<Ingredient> inputs = recipe.getIngredients();
         double angleBetweenEach = 360.0 / inputs.size();
@@ -81,11 +86,11 @@ public class LocateStructureRecipeCategory implements IRecipeCategory<RecipeHold
     }
 
     @Override
-    public void draw(RecipeHolder<LocateStructureRecipe> recipeHolder, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
+    public void draw(RecipeHolder<LocateStructureRecipe> recipeHolder, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
         LocateStructureRecipe recipe = recipeHolder.value();
         Font renderer = Minecraft.getInstance().font;
         Component name = recipe.getName();
 
-        guiGraphics.drawString(renderer, name, 0, 100, 10, false);
+        guiGraphics.text(renderer, name, 0, 100, 0xff00000a, false);
     }
 }

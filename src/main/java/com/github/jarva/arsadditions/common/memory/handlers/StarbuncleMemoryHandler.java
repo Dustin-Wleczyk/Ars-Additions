@@ -8,6 +8,9 @@ import com.hollingsworth.arsnouveau.common.items.data.StarbuncleCharmData;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -40,18 +43,17 @@ public class StarbuncleMemoryHandler extends MemoryHandler {
             return new CompoundTag();
         }
 
-        // Use the entity's own NBT serialization
-        CompoundTag data = new CompoundTag();
-        starby.addAdditionalSaveData(data);
+        var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, starby.registryAccess());
+        starby.addAdditionalSaveData(output);
+        CompoundTag data = output.buildResult();
 
-        // Remove cosmetics, behavior type, and behavior settings
-        if (data.contains("starbuncleData")) {
-            CompoundTag starbuncleData = data.getCompound("starbuncleData");
+        // Leave the receiving Starbuncle's cosmetics and behavior alone.
+        data.getCompound("starbuncleData").ifPresent(starbuncleData -> {
             starbuncleData.remove("cosmetic");
             starbuncleData.remove("behavior");
             starbuncleData.remove("behaviorTag");
             data.put("starbuncleData", starbuncleData);
-        }
+        });
 
         return data;
     }
@@ -63,7 +65,7 @@ public class StarbuncleMemoryHandler extends MemoryHandler {
         }
 
         // Use the entity's own NBT deserialization
-        starby.readAdditionalSaveData(data);
+        starby.readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, starby.registryAccess(), data));
     }
 
     @Override

@@ -5,7 +5,7 @@ import com.github.jarva.arsadditions.common.memory.handlers.RuneMemoryHandler;
 import com.github.jarva.arsadditions.common.memory.handlers.SpellSensorMemoryHandler;
 import com.github.jarva.arsadditions.common.memory.handlers.StarbuncleMemoryHandler;
 import com.github.jarva.arsadditions.common.memory.handlers.TurretMemoryHandler;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -17,13 +17,13 @@ import java.util.Map;
  */
 public class MemoryHandlerRegistry {
 
-    private static final Map<ResourceLocation, MemoryHandler> HANDLERS = new HashMap<>();
+    private static final Map<Identifier, MemoryHandler> HANDLERS = new HashMap<>();
 
     public static void register(MemoryHandler handler) {
         HANDLERS.put(handler.getId(), handler);
     }
 
-    public static MemoryHandler get(ResourceLocation id) {
+    public static MemoryHandler get(Identifier id) {
         return HANDLERS.get(id);
     }
 

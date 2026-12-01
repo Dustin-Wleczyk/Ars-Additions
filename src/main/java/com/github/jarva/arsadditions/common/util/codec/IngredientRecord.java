@@ -2,6 +2,7 @@ package com.github.jarva.arsadditions.common.util.codec;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
@@ -17,7 +18,7 @@ public record IngredientRecord(Optional<TagKey<Item>> tag, Optional<Item> item) 
     ).apply(instance, IngredientRecord::new));
 
     public Ingredient getIngredient() {
-        return tag.map(Ingredient::of).or(() -> item.map(Ingredient::of)).orElse(null);
+        return tag.map(key -> Ingredient.of(BuiltInRegistries.ITEM.get(key).orElseGet(() -> HolderSet.emptyNamed(BuiltInRegistries.ITEM, key)))).or(() -> item.map(Ingredient::of)).orElse(null);
     }
 
     public static IngredientRecord tag(TagKey<Item> tagKey) {

@@ -16,7 +16,7 @@ public class MagelightLanternTile extends SconceTile {
 
     @Override
     public void tick() {
-        if (!level.isClientSide || !lit) return;
+        if (!level.isClientSide() || !lit) return;
 
         BlockPos pos = getBlockPos();
         BlockState state = getLevel().getBlockState(pos);

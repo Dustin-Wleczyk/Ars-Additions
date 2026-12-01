@@ -26,18 +26,18 @@ public class AddonRecipeRegistry {
     public static final String IMBUE_SCROLL_RECIPE_ID = "imbue_scroll";
 
     public static final DeferredHolder<RecipeType<?>, RecipeType<SourceSpawnerRecipe>> SOURCE_SPAWNER_TYPE = RECIPE_TYPES.register(SOURCE_SPAWNER_RECIPE_ID, ModRecipeType::new);
-    public static final DeferredHolder<RecipeSerializer<?>, SourceSpawnerRecipe.Serializer> SOURCE_SPAWNER_SERIALIZER = RECIPE_SERIALIZERS.register(SOURCE_SPAWNER_RECIPE_ID, SourceSpawnerRecipe.Serializer::new);
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<SourceSpawnerRecipe>> SOURCE_SPAWNER_SERIALIZER = RECIPE_SERIALIZERS.register(SOURCE_SPAWNER_RECIPE_ID, SourceSpawnerRecipe.Serializer::create);
 
     public static final DeferredHolder<RecipeType<?>, RecipeType<LocateStructureRecipe>> LOCATE_STRUCTURE_TYPE = RECIPE_TYPES.register(LOCATE_STRUCTURE_RECIPE_ID, ModRecipeType::new);
-    public static final DeferredHolder<RecipeSerializer<?>, LocateStructureRecipe.Serializer> LOCATE_STRUCTURE_SERIALIZER = RECIPE_SERIALIZERS.register(LOCATE_STRUCTURE_RECIPE_ID, LocateStructureRecipe.Serializer::new);
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<LocateStructureRecipe>> LOCATE_STRUCTURE_SERIALIZER = RECIPE_SERIALIZERS.register(LOCATE_STRUCTURE_RECIPE_ID, LocateStructureRecipe.Serializer::create);
     public static final DeferredHolder<RecipeType<?>, RecipeType<CharmChargingRecipe>> CHARM_CHARGING_TYPE = RECIPE_TYPES.register(CHARM_CHARGING_RECIPE_ID, ModRecipeType::new);
-    public static final DeferredHolder<RecipeSerializer<?>, CharmChargingRecipe.Serializer> CHARM_CHARGING_SERIALIZER = RECIPE_SERIALIZERS.register(CHARM_CHARGING_RECIPE_ID, CharmChargingRecipe.Serializer::new);
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<CharmChargingRecipe>> CHARM_CHARGING_SERIALIZER = RECIPE_SERIALIZERS.register(CHARM_CHARGING_RECIPE_ID, CharmChargingRecipe.Serializer::create);
 
     public static final DeferredHolder<RecipeType<?>, RecipeType<BulkScribingRecipe>> BULK_SCRIBING_TYPE = RECIPE_TYPES.register(BULK_SCRIBING_RECIPE_ID, ModRecipeType::new);
-    public static final DeferredHolder<RecipeSerializer<?>, BulkScribingRecipe.Serializer> BULK_SCRIBING_SERIALIZER = RECIPE_SERIALIZERS.register(BULK_SCRIBING_RECIPE_ID, BulkScribingRecipe.Serializer::new);
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<BulkScribingRecipe>> BULK_SCRIBING_SERIALIZER = RECIPE_SERIALIZERS.register(BULK_SCRIBING_RECIPE_ID, BulkScribingRecipe.Serializer::create);
 
     public static final DeferredHolder<RecipeType<?>, RecipeType<ImbueSpellScrollRecipe>> IMBUE_SCROLL_TYPE = RECIPE_TYPES.register(IMBUE_SCROLL_RECIPE_ID, ModRecipeType::new);
-    public static final DeferredHolder<RecipeSerializer<?>, ImbueSpellScrollRecipe.Serializer> IMBUE_SCROLL_SERIALIZER = RECIPE_SERIALIZERS.register(IMBUE_SCROLL_RECIPE_ID, ImbueSpellScrollRecipe.Serializer::new);
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ImbueSpellScrollRecipe>> IMBUE_SCROLL_SERIALIZER = RECIPE_SERIALIZERS.register(IMBUE_SCROLL_RECIPE_ID, ImbueSpellScrollRecipe.Serializer::create);
 
     private static class ModRecipeType<T extends Recipe<?>> implements RecipeType<T> {
         @Override

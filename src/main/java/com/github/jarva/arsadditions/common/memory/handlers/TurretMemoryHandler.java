@@ -9,6 +9,9 @@ import com.hollingsworth.arsnouveau.common.util.ANCodecs;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -49,8 +52,9 @@ public class TurretMemoryHandler extends MemoryHandler {
             return;
         }
 
-        data.putUUID("uuid", player.getUUID());
-        turret.loadCustomOnly(data, turret.getLevel().registryAccess());
+        data = data.copy();
+        data.store("uuid", UUIDUtil.CODEC, player.getUUID());
+        turret.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, turret.getLevel().registryAccess(), data));
         turret.updateBlock();
     }
 
@@ -78,7 +82,7 @@ public class TurretMemoryHandler extends MemoryHandler {
         }
 
         if (data.contains("time")) {
-            int ticks = data.getInt("time");
+            int ticks = data.getIntOr("time", 0);
             double seconds = ticks / 20.0;
             tooltip.add(Component.translatable("memory_handler.ars_additions.detail",
                 Component.translatable("memory_handler.ars_additions.spell_turret.delay", String.format("%.1f", seconds)))

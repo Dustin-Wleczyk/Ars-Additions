@@ -1,8 +1,6 @@
 {
   "type": "minecraft:stonecutting",
-  "ingredient": {
-    "item": "ars_additions:sourcestone_wall"
-  },
+  "ingredient": "ars_additions:sourcestone_wall",
   "result": {
     "count": 1,
     "id": "ars_nouveau:sourcestone"

@@ -12,9 +12,7 @@
           "location_predicate": {
             "predicate_type": "minecraft:always_true"
           },
-          "output_state": {
-            "Name": "minecraft:mossy_stone_bricks"
-          }
+          "output_state": "minecraft:mossy_stone_bricks"
         },
         {
           "input_predicate": {
@@ -25,9 +23,7 @@
           "location_predicate": {
             "predicate_type": "minecraft:always_true"
           },
-          "output_state": {
-            "Name": "minecraft:cracked_stone_bricks"
-          }
+          "output_state": "minecraft:cracked_stone_bricks"
         },
         {
           "input_predicate": {
@@ -38,9 +34,7 @@
           "location_predicate": {
             "predicate_type": "minecraft:always_true"
           },
-          "output_state": {
-            "Name": "minecraft:stone"
-          }
+          "output_state": "minecraft:stone"
         },
         {
           "input_predicate": {
@@ -51,9 +45,7 @@
           "location_predicate": {
             "predicate_type": "minecraft:always_true"
           },
-          "output_state": {
-            "Name": "minecraft:andesite"
-          }
+          "output_state": "minecraft:andesite"
         },
         {
           "input_predicate": {
@@ -64,9 +56,7 @@
           "location_predicate": {
             "predicate_type": "minecraft:always_true"
           },
-          "output_state": {
-            "Name": "minecraft:tuff"
-          }
+          "output_state": "minecraft:tuff"
         },
         {
           "input_predicate": {
@@ -77,9 +67,7 @@
           "location_predicate": {
             "predicate_type": "minecraft:always_true"
           },
-          "output_state": {
-            "Name": "minecraft:cobblestone"
-          }
+          "output_state": "minecraft:cobblestone"
         },
         {
           "input_predicate": {
@@ -90,9 +78,7 @@
           "location_predicate": {
             "predicate_type": "minecraft:always_true"
           },
-          "output_state": {
-            "Name": "ars_additions:cracked_sourcestone_large_bricks"
-          }
+          "output_state": "ars_additions:cracked_sourcestone_large_bricks"
         },
         {
           "input_predicate": {
@@ -104,8 +90,8 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "ars_nouveau:gilded_sourcestone_large_bricks",
-            "Properties": {
+            "id": "ars_nouveau:gilded_sourcestone_large_bricks",
+            "properties": {
               "facing": "north"
             }
           }
@@ -119,9 +105,7 @@
           "location_predicate": {
             "predicate_type": "minecraft:always_true"
           },
-          "output_state": {
-            "Name": "minecraft:blue_terracotta"
-          }
+          "output_state": "minecraft:blue_terracotta"
         },
         {
           "input_predicate": {
@@ -132,15 +116,13 @@
           "location_predicate": {
             "predicate_type": "minecraft:always_true"
           },
-          "output_state": {
-            "Name": "ars_nouveau:sourcestone_alternating"
-          }
+          "output_state": "ars_nouveau:sourcestone_alternating"
         },
         {
           "input_predicate": {
             "block_state": {
-              "Name": "minecraft:stone_brick_slab",
-              "Properties": {
+              "id": "minecraft:stone_brick_slab",
+              "properties": {
                 "type": "top",
                 "waterlogged": "false"
               }
@@ -152,8 +134,8 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "minecraft:mossy_stone_brick_slab",
-            "Properties": {
+            "id": "minecraft:mossy_stone_brick_slab",
+            "properties": {
               "type": "top",
               "waterlogged": "false"
             }
@@ -162,8 +144,8 @@
         {
           "input_predicate": {
             "block_state": {
-              "Name": "minecraft:stone_brick_slab",
-              "Properties": {
+              "id": "minecraft:stone_brick_slab",
+              "properties": {
                 "type": "bottom",
                 "waterlogged": "false"
               }
@@ -175,8 +157,8 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "minecraft:mossy_stone_brick_slab",
-            "Properties": {
+            "id": "minecraft:mossy_stone_brick_slab",
+            "properties": {
               "type": "bottom",
               "waterlogged": "false"
             }
@@ -191,9 +173,7 @@
           "location_predicate": {
             "predicate_type": "minecraft:always_true"
           },
-          "output_state": {
-            "Name": "ars_nouveau:sourcestone_alternating"
-          }
+          "output_state": "ars_nouveau:sourcestone_alternating"
         },
         {
           "block_entity_modifier": {
@@ -207,8 +187,8 @@
           },
           "input_predicate": {
             "block_state": {
-              "Name": "ars_additions:warp_nexus",
-              "Properties": {
+              "id": "ars_additions:warp_nexus",
+              "properties": {
                 "half": "lower",
                 "requires_source": "true",
                 "waterlogged": "true"
@@ -220,8 +200,8 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "ars_additions:warp_nexus",
-            "Properties": {
+            "id": "ars_additions:warp_nexus",
+            "properties": {
               "half": "lower",
               "requires_source": "false",
               "waterlogged": "true"
@@ -240,8 +220,8 @@
           },
           "input_predicate": {
             "block_state": {
-              "Name": "ars_additions:warp_nexus",
-              "Properties": {
+              "id": "ars_additions:warp_nexus",
+              "properties": {
                 "half": "lower",
                 "requires_source": "true",
                 "waterlogged": "false"
@@ -253,8 +233,8 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "ars_additions:warp_nexus",
-            "Properties": {
+            "id": "ars_additions:warp_nexus",
+            "properties": {
               "half": "lower",
               "requires_source": "false",
               "waterlogged": "false"
@@ -273,8 +253,8 @@
           },
           "input_predicate": {
             "block_state": {
-              "Name": "ars_additions:warp_nexus",
-              "Properties": {
+              "id": "ars_additions:warp_nexus",
+              "properties": {
                 "half": "lower",
                 "requires_source": "false",
                 "waterlogged": "true"
@@ -286,8 +266,8 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "ars_additions:warp_nexus",
-            "Properties": {
+            "id": "ars_additions:warp_nexus",
+            "properties": {
               "half": "lower",
               "requires_source": "false",
               "waterlogged": "true"
@@ -306,8 +286,8 @@
           },
           "input_predicate": {
             "block_state": {
-              "Name": "ars_additions:warp_nexus",
-              "Properties": {
+              "id": "ars_additions:warp_nexus",
+              "properties": {
                 "half": "lower",
                 "requires_source": "false",
                 "waterlogged": "false"
@@ -319,8 +299,8 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "ars_additions:warp_nexus",
-            "Properties": {
+            "id": "ars_additions:warp_nexus",
+            "properties": {
               "half": "lower",
               "requires_source": "false",
               "waterlogged": "false"
@@ -334,8 +314,8 @@
           },
           "input_predicate": {
             "block_state": {
-              "Name": "ars_additions:warp_nexus",
-              "Properties": {
+              "id": "ars_additions:warp_nexus",
+              "properties": {
                 "half": "upper",
                 "requires_source": "true",
                 "waterlogged": "true"
@@ -347,8 +327,8 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "ars_additions:warp_nexus",
-            "Properties": {
+            "id": "ars_additions:warp_nexus",
+            "properties": {
               "half": "upper",
               "requires_source": "false",
               "waterlogged": "true"
@@ -362,8 +342,8 @@
           },
           "input_predicate": {
             "block_state": {
-              "Name": "ars_additions:warp_nexus",
-              "Properties": {
+              "id": "ars_additions:warp_nexus",
+              "properties": {
                 "half": "upper",
                 "requires_source": "true",
                 "waterlogged": "false"
@@ -375,8 +355,8 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "ars_additions:warp_nexus",
-            "Properties": {
+            "id": "ars_additions:warp_nexus",
+            "properties": {
               "half": "upper",
               "requires_source": "false",
               "waterlogged": "false"
@@ -390,8 +370,8 @@
           },
           "input_predicate": {
             "block_state": {
-              "Name": "ars_additions:warp_nexus",
-              "Properties": {
+              "id": "ars_additions:warp_nexus",
+              "properties": {
                 "half": "upper",
                 "requires_source": "false",
                 "waterlogged": "true"
@@ -403,8 +383,8 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "ars_additions:warp_nexus",
-            "Properties": {
+            "id": "ars_additions:warp_nexus",
+            "properties": {
               "half": "upper",
               "requires_source": "false",
               "waterlogged": "true"
@@ -418,8 +398,8 @@
           },
           "input_predicate": {
             "block_state": {
-              "Name": "ars_additions:warp_nexus",
-              "Properties": {
+              "id": "ars_additions:warp_nexus",
+              "properties": {
                 "half": "upper",
                 "requires_source": "false",
                 "waterlogged": "false"
@@ -431,8 +411,8 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "ars_additions:warp_nexus",
-            "Properties": {
+            "id": "ars_additions:warp_nexus",
+            "properties": {
               "half": "upper",
               "requires_source": "false",
               "waterlogged": "false"
@@ -461,8 +441,8 @@
           },
           "input_predicate": {
             "block_state": {
-              "Name": "ars_nouveau:scribes_table",
-              "Properties": {
+              "id": "ars_nouveau:scribes_table",
+              "properties": {
                 "facing": "north",
                 "part": "head"
               }
@@ -474,8 +454,8 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "ars_nouveau:scribes_table",
-            "Properties": {
+            "id": "ars_nouveau:scribes_table",
+            "properties": {
               "facing": "north",
               "part": "head"
             }
@@ -503,8 +483,8 @@
           },
           "input_predicate": {
             "block_state": {
-              "Name": "ars_nouveau:scribes_table",
-              "Properties": {
+              "id": "ars_nouveau:scribes_table",
+              "properties": {
                 "facing": "south",
                 "part": "head"
               }
@@ -516,8 +496,8 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "ars_nouveau:scribes_table",
-            "Properties": {
+            "id": "ars_nouveau:scribes_table",
+            "properties": {
               "facing": "south",
               "part": "head"
             }
@@ -545,8 +525,8 @@
           },
           "input_predicate": {
             "block_state": {
-              "Name": "ars_nouveau:scribes_table",
-              "Properties": {
+              "id": "ars_nouveau:scribes_table",
+              "properties": {
                 "facing": "west",
                 "part": "head"
               }
@@ -558,8 +538,8 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "ars_nouveau:scribes_table",
-            "Properties": {
+            "id": "ars_nouveau:scribes_table",
+            "properties": {
               "facing": "west",
               "part": "head"
             }
@@ -587,8 +567,8 @@
           },
           "input_predicate": {
             "block_state": {
-              "Name": "ars_nouveau:scribes_table",
-              "Properties": {
+              "id": "ars_nouveau:scribes_table",
+              "properties": {
                 "facing": "east",
                 "part": "head"
               }
@@ -600,8 +580,8 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "ars_nouveau:scribes_table",
-            "Properties": {
+            "id": "ars_nouveau:scribes_table",
+            "properties": {
               "facing": "east",
               "part": "head"
             }
@@ -629,8 +609,8 @@
           },
           "input_predicate": {
             "block_state": {
-              "Name": "ars_nouveau:scribes_table",
-              "Properties": {
+              "id": "ars_nouveau:scribes_table",
+              "properties": {
                 "facing": "north",
                 "part": "head"
               }
@@ -642,8 +622,8 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "ars_nouveau:scribes_table",
-            "Properties": {
+            "id": "ars_nouveau:scribes_table",
+            "properties": {
               "facing": "north",
               "part": "head"
             }
@@ -671,8 +651,8 @@
           },
           "input_predicate": {
             "block_state": {
-              "Name": "ars_nouveau:scribes_table",
-              "Properties": {
+              "id": "ars_nouveau:scribes_table",
+              "properties": {
                 "facing": "south",
                 "part": "head"
               }
@@ -684,8 +664,8 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "ars_nouveau:scribes_table",
-            "Properties": {
+            "id": "ars_nouveau:scribes_table",
+            "properties": {
               "facing": "south",
               "part": "head"
             }
@@ -713,8 +693,8 @@
           },
           "input_predicate": {
             "block_state": {
-              "Name": "ars_nouveau:scribes_table",
-              "Properties": {
+              "id": "ars_nouveau:scribes_table",
+              "properties": {
                 "facing": "west",
                 "part": "head"
               }
@@ -726,8 +706,8 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "ars_nouveau:scribes_table",
-            "Properties": {
+            "id": "ars_nouveau:scribes_table",
+            "properties": {
               "facing": "west",
               "part": "head"
             }
@@ -755,8 +735,8 @@
           },
           "input_predicate": {
             "block_state": {
-              "Name": "ars_nouveau:scribes_table",
-              "Properties": {
+              "id": "ars_nouveau:scribes_table",
+              "properties": {
                 "facing": "east",
                 "part": "head"
               }
@@ -768,8 +748,8 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "ars_nouveau:scribes_table",
-            "Properties": {
+            "id": "ars_nouveau:scribes_table",
+            "properties": {
               "facing": "east",
               "part": "head"
             }
@@ -797,8 +777,8 @@
           },
           "input_predicate": {
             "block_state": {
-              "Name": "ars_nouveau:scribes_table",
-              "Properties": {
+              "id": "ars_nouveau:scribes_table",
+              "properties": {
                 "facing": "north",
                 "part": "head"
               }
@@ -810,8 +790,8 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "ars_nouveau:scribes_table",
-            "Properties": {
+            "id": "ars_nouveau:scribes_table",
+            "properties": {
               "facing": "north",
               "part": "head"
             }
@@ -839,8 +819,8 @@
           },
           "input_predicate": {
             "block_state": {
-              "Name": "ars_nouveau:scribes_table",
-              "Properties": {
+              "id": "ars_nouveau:scribes_table",
+              "properties": {
                 "facing": "south",
                 "part": "head"
               }
@@ -852,8 +832,8 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "ars_nouveau:scribes_table",
-            "Properties": {
+            "id": "ars_nouveau:scribes_table",
+            "properties": {
               "facing": "south",
               "part": "head"
             }
@@ -881,8 +861,8 @@
           },
           "input_predicate": {
             "block_state": {
-              "Name": "ars_nouveau:scribes_table",
-              "Properties": {
+              "id": "ars_nouveau:scribes_table",
+              "properties": {
                 "facing": "west",
                 "part": "head"
               }
@@ -894,8 +874,8 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "ars_nouveau:scribes_table",
-            "Properties": {
+            "id": "ars_nouveau:scribes_table",
+            "properties": {
               "facing": "west",
               "part": "head"
             }
@@ -923,8 +903,8 @@
           },
           "input_predicate": {
             "block_state": {
-              "Name": "ars_nouveau:scribes_table",
-              "Properties": {
+              "id": "ars_nouveau:scribes_table",
+              "properties": {
                 "facing": "east",
                 "part": "head"
               }
@@ -936,8 +916,8 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "ars_nouveau:scribes_table",
-            "Properties": {
+            "id": "ars_nouveau:scribes_table",
+            "properties": {
               "facing": "east",
               "part": "head"
             }

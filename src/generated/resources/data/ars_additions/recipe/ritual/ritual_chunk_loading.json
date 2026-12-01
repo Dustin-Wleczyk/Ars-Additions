@@ -8,18 +8,10 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "ars_nouveau:blue_archwood_log"
-    },
-    {
-      "item": "minecraft:nether_star"
-    },
-    {
-      "item": "ars_nouveau:source_gem"
-    },
-    {
-      "item": "ars_nouveau:earth_essence"
-    }
+    "ars_nouveau:blue_archwood_log",
+    "minecraft:nether_star",
+    "ars_nouveau:source_gem",
+    "ars_nouveau:earth_essence"
   ],
   "result": {
     "count": 1,

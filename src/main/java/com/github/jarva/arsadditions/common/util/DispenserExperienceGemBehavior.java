@@ -32,8 +32,8 @@ public class DispenserExperienceGemBehavior extends DefaultDispenseItemBehavior 
 
         ExperienceGem item = (ExperienceGem) stack.getItem();
         ExperienceOrb entity = new ExperienceOrb(world, d, e, f, item.getValue());
-        double g = world.random.nextDouble() * 0.1 + 0.2;
-        entity.setDeltaMovement(world.random.triangle((double)direction.getStepX() * g, 0.0172275 * (double)speed), world.random.triangle(0.2, 0.0172275 * (double)speed), world.random.triangle((double)direction.getStepZ() * g, 0.0172275 * (double)speed));
+        double g = world.getRandom().nextDouble() * 0.1 + 0.2;
+        entity.setDeltaMovement(world.getRandom().triangle((double)direction.getStepX() * g, 0.0172275 * (double)speed), world.getRandom().triangle(0.2, 0.0172275 * (double)speed), world.getRandom().triangle((double)direction.getStepZ() * g, 0.0172275 * (double)speed));
         world.addFreshEntity(entity);
     }
 }

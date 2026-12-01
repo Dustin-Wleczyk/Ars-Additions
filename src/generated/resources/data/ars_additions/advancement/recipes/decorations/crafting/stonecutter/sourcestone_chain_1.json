@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "ars_additions:crafting/stonecutter/sourcestone_chain_1"
+        "recipes": "ars_additions:crafting/stonecutter/sourcestone_chain_1"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

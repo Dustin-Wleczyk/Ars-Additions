@@ -4,6 +4,8 @@ import com.github.jarva.arsadditions.ArsAdditions;
 import com.github.jarva.arsadditions.common.recipe.imbuement.ImbueSpellScrollRecipe;
 import com.hollingsworth.arsnouveau.common.datagen.SimpleDataProvider;
 import com.mojang.serialization.JsonOps;
+import com.hollingsworth.arsnouveau.common.datagen.ModDatagen;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
 
@@ -23,7 +25,7 @@ public class ImbueSpellScrollProvider extends SimpleDataProvider {
         addEntries();
         for (ImbueSpellScrollRecipe recipe : recipes) {
             Path path = getRecipePath(output, recipe.id().getPath());
-            ImbueSpellScrollRecipe.CODEC.encodeStart(JsonOps.INSTANCE, recipe).result().ifPresent(json -> {
+            Recipe.DIRECT_CODEC.encodeStart(ModDatagen.registries.join().createSerializationContext(JsonOps.INSTANCE), recipe).result().ifPresent(json -> {
                 saveStable(pOutput, json, path);
             });
         }

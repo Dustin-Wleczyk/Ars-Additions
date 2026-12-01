@@ -7,8 +7,10 @@ import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -48,7 +50,7 @@ public class ItemDetectorMemoryHandler extends MemoryHandler {
             return;
         }
 
-        detector.loadCustomOnly(data, detector.getLevel().registryAccess());
+        detector.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, detector.getLevel().registryAccess(), data));
         detector.updateBlock();
     }
 
@@ -59,17 +61,13 @@ public class ItemDetectorMemoryHandler extends MemoryHandler {
 
     @Override
     public void getTooltip(CompoundTag data, List<Component> tooltip) {
-        if (data.contains("filterStack")) {
-            CompoundTag filterTag = data.getCompound("filterStack");
-            if (filterTag.contains("id")) {
-                ResourceLocation itemId = ResourceLocation.parse(filterTag.getString("id"));
-                Component itemName = BuiltInRegistries.ITEM.get(itemId).getDescription();
-                tooltip.add(Component.literal("  ").append(itemName).withStyle(ChatFormatting.AQUA));
-            }
-        }
+        data.getCompound("filterStack").flatMap(filter -> filter.getString("id"))
+                .map(Identifier::tryParse).flatMap(BuiltInRegistries.ITEM::get)
+                .ifPresent(item -> tooltip.add(Component.literal("  ")
+                        .append(Component.translatable(item.value().getDescriptionId())).withStyle(ChatFormatting.AQUA)));
 
-        int neededCount = data.getInt("neededCount");
-        boolean inverted = data.getBoolean("inverted");
+        int neededCount = data.getIntOr("neededCount", 0);
+        boolean inverted = data.getBooleanOr("inverted", false);
         String comparison = inverted ? "< " : ">= ";
         tooltip.add(Component.translatable("memory_handler.ars_additions.detail",
             Component.translatable("memory_handler.ars_additions.item_detector.count", comparison + neededCount))

@@ -6,14 +6,16 @@ import com.hollingsworth.arsnouveau.api.recipe.MultiRecipeWrapper;
 import com.hollingsworth.arsnouveau.common.block.tile.WixieCauldronTile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import software.bernie.geckolib.animatable.GeoAnimatable;
-import software.bernie.geckolib.animatable.GeoBlockEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoBlockEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 public class EnchantingWixieCauldronTile extends WixieCauldronTile implements GeoBlockEntity {
     private static final RawAnimation FLOAT = RawAnimation.begin().thenLoop("floating");
@@ -37,11 +39,11 @@ public class EnchantingWixieCauldronTile extends WixieCauldronTile implements Ge
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controller = new AnimationController<>(this, this::predicate);
+        controller = new AnimationController<>("controller", this::predicate);
         controllerRegistrar.add(controller);
     }
 
-    private <E extends BlockEntity & GeoAnimatable> PlayState predicate(AnimationState<E> event) {
+    private PlayState predicate(AnimationTest<EnchantingWixieCauldronTile> event) {
         if (isCraftingDone()) {
             return event.setAndContinue(CRAFT);
         }

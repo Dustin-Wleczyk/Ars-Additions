@@ -2,7 +2,7 @@ package com.github.jarva.arsadditions.common.memory;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -17,13 +17,13 @@ import java.util.List;
  */
 public abstract class MemoryHandler {
 
-    private final ResourceLocation id;
+    private final Identifier id;
 
-    protected MemoryHandler(ResourceLocation id) {
+    protected MemoryHandler(Identifier id) {
         this.id = id;
     }
 
-    public ResourceLocation getId() {
+    public Identifier getId() {
         return id;
     }
 

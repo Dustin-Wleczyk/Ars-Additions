@@ -9,6 +9,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.ItemLike;
 import org.jetbrains.annotations.NotNull;
 
@@ -33,7 +34,7 @@ public class CharmRegistry {
         WATER_BREATHING(1000, 5, "Ocean's Breath", "Enables you to breath underwater", Items.PUFFERFISH, Items.INK_SAC, Items.KELP),
         ENDER_MASK(100, 10, "Ender Serenity", "Masks you from an Enderman's anger", Items.PUMPKIN, Items.CHORUS_FRUIT),
         VOID_PROTECTION(1, 2000, "Void's Salvation", "Saves you from the void", ItemsRegistry.STABLE_WARP_SCROLL, Items.END_STONE_BRICKS),
-        SONIC_BOOM_PROTECTION(3, 1000,"Resonant Shield", "Protects you from the Warden's Sonic Boom", Items.SCULK, Items.SHIELD, Items.WHITE_WOOL),
+        SONIC_BOOM_PROTECTION(3, 1000,"Resonant Shield", "Protects you from the Warden's Sonic Boom", Items.SCULK, Items.SHIELD, Blocks.WOOL.white()),
         WITHER_PROTECTION(10, 100,"Decay's End", "Prevents you from being afflicted with Wither", Items.WITHER_ROSE, Items.WITHER_SKELETON_SKULL, Items.MILK_BUCKET),
         GOLDEN(1000, 5, "Gilded Friendship", "Makes Piglins neutral to the wearer", Items.GOLDEN_HELMET, Items.GOLDEN_CHESTPLATE, Items.GOLDEN_LEGGINGS, Items.GOLDEN_BOOTS, Items.GILDED_BLACKSTONE),
         NIGHT_VISION(20, 10, "Darkvision", "Enables the wearer to see in low-light environments", Items.LANTERN, Items.TORCH),

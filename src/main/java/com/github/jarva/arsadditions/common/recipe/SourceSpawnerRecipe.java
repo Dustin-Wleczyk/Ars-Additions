@@ -3,17 +3,14 @@ package com.github.jarva.arsadditions.common.recipe;
 import com.github.jarva.arsadditions.common.util.codec.ResourceOrTag;
 import com.github.jarva.arsadditions.common.util.codec.TagModifier;
 import com.github.jarva.arsadditions.setup.registry.AddonRecipeRegistry;
+import com.hollingsworth.arsnouveau.api.recipe.ArsMachineRecipe;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.CheatSerializer;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -22,11 +19,11 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 import java.util.Optional;
 
-public record SourceSpawnerRecipe(ResourceLocation id, Optional<ResourceOrTag<EntityType<?>>> entity, Optional<Integer> source, Optional<List<TagModifier>> tag_modifiers) implements Recipe<RecipeInput> {
+public record SourceSpawnerRecipe(Identifier id, Optional<ResourceOrTag<EntityType<?>>> entity, Optional<Integer> source, Optional<List<TagModifier>> tag_modifiers) implements ArsMachineRecipe<RecipeInput> {
     public boolean isMatch(EntityType<?> entity) {
         return this.entity.map(entityTypeResourceOrTag -> entityTypeResourceOrTag.map(
-                entity::is,
-                key -> EntityType.getKey(entity).equals(key.location())
+                entity.builtInRegistryHolder()::is,
+                key -> EntityType.getKey(entity).equals(key.identifier())
         ).orElse(false)).orElse(true);
     }
 
@@ -36,27 +33,17 @@ public record SourceSpawnerRecipe(ResourceLocation id, Optional<ResourceOrTag<En
     }
 
     @Override
-    public ItemStack assemble(RecipeInput recipeInput, HolderLookup.Provider provider) {
+    public ItemStack assemble(RecipeInput recipeInput) {
         return ItemStack.EMPTY;
     }
 
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return false;
-    }
-
-    @Override
-    public ItemStack getResultItem(HolderLookup.Provider provider) {
-        return ItemStack.EMPTY;
-    }
-
-    @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<SourceSpawnerRecipe> getSerializer() {
         return AddonRecipeRegistry.SOURCE_SPAWNER_SERIALIZER.get();
     }
 
     @Override
-    public RecipeType<?> getType() {
+    public RecipeType<SourceSpawnerRecipe> getType() {
         return AddonRecipeRegistry.SOURCE_SPAWNER_TYPE.get();
     }
 
@@ -65,22 +52,16 @@ public record SourceSpawnerRecipe(ResourceLocation id, Optional<ResourceOrTag<En
         return true;
     }
 
-    public static class Serializer implements RecipeSerializer<SourceSpawnerRecipe> {
+    public static class Serializer {
         public static final MapCodec<SourceSpawnerRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                ResourceLocation.CODEC.fieldOf("id").forGetter(SourceSpawnerRecipe::id),
+                Identifier.CODEC.fieldOf("id").forGetter(SourceSpawnerRecipe::id),
                 ResourceOrTag.ENTITY_TYPE_CODEC.codec().optionalFieldOf("entity").forGetter(SourceSpawnerRecipe::entity),
                 Codec.INT.optionalFieldOf("source").forGetter(SourceSpawnerRecipe::source),
                 TagModifier.CODEC.listOf().optionalFieldOf("tag_modifiers").forGetter(SourceSpawnerRecipe::tag_modifiers)
         ).apply(instance, SourceSpawnerRecipe::new));
 
-        @Override
-        public MapCodec<SourceSpawnerRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, SourceSpawnerRecipe> streamCodec() {
-            return CheatSerializer.create(CODEC);
+        public static RecipeSerializer<SourceSpawnerRecipe> create() {
+            return new RecipeSerializer<>(CODEC, CheatSerializer.create(CODEC));
         }
     }
 }

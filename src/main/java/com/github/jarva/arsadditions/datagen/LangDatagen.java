@@ -9,7 +9,7 @@ import com.hollingsworth.arsnouveau.api.ritual.AbstractRitual;
 import com.hollingsworth.arsnouveau.api.spell.AbstractSpellPart;
 import com.hollingsworth.arsnouveau.common.items.PerkItem;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 
 public class LangDatagen extends LanguageProvider {
@@ -21,14 +21,14 @@ public class LangDatagen extends LanguageProvider {
     @Override
     protected void addTranslations() {
         for (AbstractSpellPart spell : GlyphRegistry.getSpellpartMap().values()) {
-            ResourceLocation registry = spell.getRegistryName();
+            Identifier registry = spell.getRegistryName();
             if (!registry.getNamespace().equals(Setup.root)) continue;
             this.add(Setup.root + ".glyph_desc." + registry.getPath(), spell.getBookDescription());
             this.add(Setup.root + ".glyph_name." + registry.getPath(), spell.getName());
         }
 
         for (AbstractRitual ritual : RitualRegistry.getRitualMap().values()) {
-            ResourceLocation registry = ritual.getRegistryName();
+            Identifier registry = ritual.getRegistryName();
             if (!registry.getNamespace().equals(Setup.root)) continue;
             this.add("item." + Setup.root + "." + registry.getPath(), ritual.getLangName());
             this.add(ritual.getDescriptionKey(), ritual.getLangDescription());

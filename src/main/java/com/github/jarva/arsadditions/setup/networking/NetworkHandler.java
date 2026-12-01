@@ -5,11 +5,12 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
-@EventBusSubscriber(modid = ArsAdditions.MODID, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = ArsAdditions.MODID)
 public class NetworkHandler {
     private static final String PROTOCOL_VERSION = "1";
 
@@ -24,8 +25,7 @@ public class NetworkHandler {
         );
         registrar.playToClient(
                 OpenNexusPacket.TYPE,
-                OpenNexusPacket.STREAM_CODEC,
-                OpenNexusPacket::handleData
+                OpenNexusPacket.STREAM_CODEC
         );
         registrar.playToServer(
                 OpenTerminalPacket.TYPE,
@@ -34,8 +34,7 @@ public class NetworkHandler {
         );
         registrar.playToClient(
                 SendLocalWeatherStatus.TYPE,
-                SendLocalWeatherStatus.STREAM_CODEC,
-                SendLocalWeatherStatus::handleData
+                SendLocalWeatherStatus.STREAM_CODEC
         );
         registrar.playToServer(
                 PacketUpdateAdvancedDominionWand.TYPE,
@@ -49,8 +48,7 @@ public class NetworkHandler {
         );
         registrar.playToClient(
                 PacketRequestEntitySearch.TYPE,
-                PacketRequestEntitySearch.STREAM_CODEC,
-                PacketRequestEntitySearch::handleData
+                PacketRequestEntitySearch.STREAM_CODEC
         );
         registrar.playToServer(
                 PacketMemoryCrystalAction.TYPE,
@@ -64,6 +62,6 @@ public class NetworkHandler {
     }
 
     public static void sendToServer(CustomPacketPayload msg) {
-        PacketDistributor.sendToServer(msg);
+        ClientPacketDistributor.sendToServer(msg);
     }
 }

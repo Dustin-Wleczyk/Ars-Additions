@@ -1,5 +1,7 @@
 package com.github.jarva.arsadditions.common.item;
 
+import com.github.jarva.arsadditions.setup.registry.names.AddonItemNames;
+import com.github.jarva.arsadditions.setup.registry.AddonItemRegistry;
 import com.github.jarva.arsadditions.datagen.tags.ItemTagDatagen;
 import com.hollingsworth.arsnouveau.api.registry.GlyphRegistry;
 import com.hollingsworth.arsnouveau.api.spell.AbstractSpellPart;
@@ -11,13 +13,15 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
+import java.util.function.Consumer;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
@@ -25,7 +29,11 @@ import java.util.stream.Stream;
 
 public class CodexEntry extends Item {
     public CodexEntry() {
-        super(new Properties().rarity(Rarity.UNCOMMON).stacksTo(1));
+        this(AddonItemNames.CODEX_ENTRY);
+    }
+
+    protected CodexEntry(String name) {
+        super(AddonItemRegistry.defaultItemProperties(name).rarity(Rarity.UNCOMMON).stacksTo(1));
     }
 
     public boolean isFoil(ItemStack stack) {
@@ -33,8 +41,8 @@ public class CodexEntry extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
-        if (level.isClientSide || !(level instanceof ServerLevel serverLevel))
+    public InteractionResult use(Level level, Player player, InteractionHand usedHand) {
+        if (!(level instanceof ServerLevel serverLevel))
             return super.use(level, player, usedHand);
 
         IPlayerCap playerCap = CapabilityRegistry.getPlayerDataCap(player);
@@ -46,12 +54,12 @@ public class CodexEntry extends Item {
                 .toList();
 
         if (glyphs.isEmpty()) {
-            int i = getExpAmount(level.random);
+            int i = getExpAmount(level.getRandom());
             ExperienceOrb.award(serverLevel, player.position(), i);
             player.sendSystemMessage(Component.translatable("chat.ars_additions.codex_entry.congratulations"));
             player.sendSystemMessage(Component.translatable("chat.ars_additions.codex_entry.no_glyphs"));
         } else {
-            AbstractSpellPart glyph = getRandomGlyph(glyphs, level.random);
+            AbstractSpellPart glyph = getRandomGlyph(glyphs, level.getRandom());
             playerCap.unlockGlyph(glyph);
             CapabilityRegistry.EventHandler.syncPlayerCap(player);
             player.sendSystemMessage(Component.literal("Unlocked " + glyph.getName()));
@@ -83,9 +91,9 @@ public class CodexEntry extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
-        tooltipComponents.add(Component.translatable("chat.ars_additions.codex_entry.lore", getTier().value));
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        super.appendHoverText(stack, context, display, tooltipComponents, tooltipFlag);
+        tooltipComponents.accept(Component.translatable("chat.ars_additions.codex_entry.lore", getTier().value));
     }
 
     public SpellTier getTier() {

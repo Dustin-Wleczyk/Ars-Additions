@@ -1,7 +1,6 @@
 package com.github.jarva.arsadditions.common.recipe.imbuement;
 
 import com.github.jarva.arsadditions.common.item.curios.Charm;
-import com.github.jarva.arsadditions.common.util.codec.ResourceOrTag;
 import com.github.jarva.arsadditions.setup.registry.AddonRecipeRegistry;
 import com.github.jarva.arsadditions.setup.registry.CharmRegistry;
 import com.hollingsworth.arsnouveau.api.imbuement_chamber.IImbuementRecipe;
@@ -18,15 +17,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
-public record CharmChargingRecipe(ResourceLocation id, Item input, int costPerCharge) implements IImbuementRecipe {
+public record CharmChargingRecipe(Identifier id, Item input, int costPerCharge) implements IImbuementRecipe {
     @Override
     public boolean matches(ImbuementTile imbuementTile, Level leve) {
         ItemStack reagent = imbuementTile.stack;
@@ -55,22 +53,17 @@ public record CharmChargingRecipe(ResourceLocation id, Item input, int costPerCh
     }
 
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return false;
-    }
-
-    @Override
     public ItemStack getResultItem(HolderLookup.Provider provider) {
         return ItemStack.EMPTY;
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<CharmChargingRecipe> getSerializer() {
         return AddonRecipeRegistry.CHARM_CHARGING_SERIALIZER.get();
     }
 
     @Override
-    public RecipeType<?> getType() {
+    public RecipeType<CharmChargingRecipe> getType() {
         return AddonRecipeRegistry.CHARM_CHARGING_TYPE.get();
     }
 
@@ -89,28 +82,22 @@ public record CharmChargingRecipe(ResourceLocation id, Item input, int costPerCh
         return Component.translatable("tooltip.ars_additions.charm.charging_progress", progress).withStyle(ChatFormatting.GOLD);
     }
 
-    public static class Serializer implements RecipeSerializer<CharmChargingRecipe> {
+    public static class Serializer {
         public static final MapCodec<CharmChargingRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                ResourceLocation.CODEC.fieldOf("id").forGetter(CharmChargingRecipe::id),
+                Identifier.CODEC.fieldOf("id").forGetter(CharmChargingRecipe::id),
                 BuiltInRegistries.ITEM.byNameCodec().fieldOf("item").forGetter(CharmChargingRecipe::input),
                 Codec.INT.optionalFieldOf("costPerDamage", 10).forGetter(CharmChargingRecipe::costPerCharge)
         ).apply(instance, CharmChargingRecipe::new));
 
         public static final StreamCodec<RegistryFriendlyByteBuf, CharmChargingRecipe> STREAM_CODEC = StreamCodec.composite(
-                ResourceLocation.STREAM_CODEC, CharmChargingRecipe::id,
+                Identifier.STREAM_CODEC, CharmChargingRecipe::id,
                 ByteBufCodecs.registry(Registries.ITEM), CharmChargingRecipe::input,
                 ByteBufCodecs.INT, CharmChargingRecipe::costPerCharge,
                 CharmChargingRecipe::new
         );
 
-        @Override
-        public MapCodec<CharmChargingRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, CharmChargingRecipe> streamCodec() {
-            return STREAM_CODEC;
+        public static RecipeSerializer<CharmChargingRecipe> create() {
+            return new RecipeSerializer<>(CODEC, STREAM_CODEC);
         }
     }
 }

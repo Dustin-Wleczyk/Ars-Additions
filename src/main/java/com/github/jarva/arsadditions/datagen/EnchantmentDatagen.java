@@ -7,6 +7,8 @@ import net.minecraft.core.RegistrySetBuilder;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
+import net.minecraft.data.registries.RegistryPatchGenerator;
+import net.neoforged.neoforge.registries.DataPackRegistriesHooks;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
@@ -23,7 +25,8 @@ import java.util.concurrent.CompletableFuture;
 
 public class EnchantmentDatagen extends DatapackBuiltinEntriesProvider {
     public EnchantmentDatagen(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        super(output, registries, entries(), Set.of(ArsAdditions.MODID));
+        super(output, "Ars Additions enchantments", DataPackRegistriesHooks.getWorldRegistriesWithDimensions().toList(),
+                RegistryPatchGenerator.createWorldLookup(registries, entries()), Set.of(ArsAdditions.MODID));
     }
 
     public static ResourceKey<Enchantment> SPELLWEAVE_ENCHANTMENT = ResourceKey.create(Registries.ENCHANTMENT, ArsAdditions.prefix("spellweave"));

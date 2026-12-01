@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "i": {
-      "item": "minecraft:iron_nugget"
-    },
-    "m": {
-      "item": "minecraft:gold_ingot"
-    }
+    "i": "minecraft:iron_nugget",
+    "m": "minecraft:gold_ingot"
   },
   "pattern": [
     "i",

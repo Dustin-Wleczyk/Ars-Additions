@@ -38,6 +38,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.entity.EquipmentSlot;
+import java.util.function.Consumer;
+import com.github.jarva.arsadditions.setup.registry.names.AddonItemNames;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -59,7 +63,7 @@ public class AdvancedDominionWand extends Item implements IRadialProvider {
     private static final ParticleColor MULTI_LINK_PREVIEW_COLOR = new ParticleColor(100, 200, 255);
 
     public AdvancedDominionWand() {
-        super(AddonItemRegistry.defaultItemProperties().stacksTo(1));
+        super(AddonItemRegistry.defaultItemProperties(AddonItemNames.ADVANCED_DOMINION_WAND).stacksTo(1));
     }
 
     public enum AdvancedDominionSlots {
@@ -89,7 +93,7 @@ public class AdvancedDominionWand extends Item implements IRadialProvider {
     @OnlyIn(Dist.CLIENT)
     @Override
     public void onRadialKeyPressed(ItemStack stack, Player player) {
-        Minecraft.getInstance().setScreen(new GuiRadialMenu<>(getRadialMenuProvider(stack)));
+        GuiRadialMenu.open(getRadialMenuProvider(stack));
     }
 
     public RadialMenu<String> getRadialMenuProvider(ItemStack stack) {
@@ -128,28 +132,14 @@ public class AdvancedDominionWand extends Item implements IRadialProvider {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
-        super.inventoryTick(stack, level, entity, slotId, isSelected);
-        if (!isSelected || level.getGameTime() % 5 != 0) {
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, EquipmentSlot slot) {
+        if (slot != EquipmentSlot.MAINHAND || level.getGameTime() % 5 != 0 || !(entity instanceof ServerPlayer serverPlayer)) {
             return;
         }
 
         AdvancedDominionData data = AdvancedDominionData.fromItemStack(stack);
-
-        if (level.isClientSide && entity instanceof Player player && data.linkCount() == AdvancedDominionData.LinkCount.MULTI) {
-            handleClientPreview(level, player, data);
-            return;
-        }
-
-        if (level.isClientSide) {
-            return;
-        }
-        if (!(entity instanceof ServerPlayer serverPlayer)) {
-            return;
-        }
-
         if (data.pos().isPresent() && data.level().isPresent()) {
-            ServerLevel serverLevel = getServerLevel((ServerLevel) level, data.level().get());
+            ServerLevel serverLevel = getServerLevel(level, data.level().get());
             if (serverLevel != null && serverLevel.getBlockEntity(data.pos().get()) instanceof IWandable wandable) {
                 Networking.sendToPlayerClient(new HighlightAreaPacket(wandable.getWandHighlight(new ArrayList<>()), HIGHLIGHT_TICKS), serverPlayer);
             }
@@ -157,10 +147,20 @@ public class AdvancedDominionWand extends Item implements IRadialProvider {
         }
 
         if (data.entityId().isPresent() && data.level().isPresent()) {
-            ServerLevel serverLevel = getServerLevel((ServerLevel) level, data.level().get());
+            ServerLevel serverLevel = getServerLevel(level, data.level().get());
             if (serverLevel != null && serverLevel.getEntity(data.entityId().get()) instanceof IWandable wandable) {
                 Networking.sendToPlayerClient(new HighlightAreaPacket(wandable.getWandHighlight(new ArrayList<>()), HIGHLIGHT_TICKS), serverPlayer);
             }
+        }
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    public void previewSelectedLinks(ItemStack stack, Player player) {
+        Level level = player.level();
+        if (level.getGameTime() % 5 != 0) return;
+        AdvancedDominionData data = AdvancedDominionData.fromItemStack(stack);
+        if (data.linkCount() == AdvancedDominionData.LinkCount.MULTI) {
+            handleClientPreview(level, player, data);
         }
     }
 
@@ -244,7 +244,7 @@ public class AdvancedDominionWand extends Item implements IRadialProvider {
         ItemStack stack = context.getItemInHand();
         AdvancedDominionData data = AdvancedDominionData.fromItemStack(stack);
 
-        if (context.getLevel().isClientSide && player.isShiftKeyDown() && data.level().isPresent() &&
+        if (context.getLevel().isClientSide() && player.isShiftKeyDown() && data.level().isPresent() &&
             data.linkCount() == AdvancedDominionData.LinkCount.MULTI) {
 
             List<BlockPos> connectedBlocks = MultiTargetUtil.findConnectedBlocks(context.getLevel(), pos);
@@ -346,23 +346,23 @@ public class AdvancedDominionWand extends Item implements IRadialProvider {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag isAdvanced) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag isAdvanced) {
         if (!stack.has(AddonDataComponentRegistry.ADVANCED_DOMINION_DATA.get()))
             return;
 
         AdvancedDominionData data = stack.get(AddonDataComponentRegistry.ADVANCED_DOMINION_DATA.get());
 
-        tooltip.add(Component.translatable("tooltip.ars_additions.advanced_dominion_wand.link_order",
+        tooltip.accept(Component.translatable("tooltip.ars_additions.advanced_dominion_wand.link_order",
                 data.linkOrder().getTranslatable()));
 
-        tooltip.add(Component.translatable("tooltip.ars_additions.advanced_dominion_wand.link_count",
+        tooltip.accept(Component.translatable("tooltip.ars_additions.advanced_dominion_wand.link_count",
                 data.linkCount().getTranslatable()));
 
         if (data.pos().isPresent() && data.level().isPresent()) {
             BlockPos pos = data.pos().get();
-            tooltip.add(Component.translatable("tooltip.ars_additions.warp_index.bound", pos.getX(), pos.getY(), pos.getZ(), data.level().get().location().toString()));
+            tooltip.accept(Component.translatable("tooltip.ars_additions.warp_index.bound", pos.getX(), pos.getY(), pos.getZ(), data.level().get().identifier().toString()));
         } else {
-            tooltip.add(Component.translatable("chat.ars_additions.warp_index.unbound", Component.keybind("key.sneak"), Component.keybind("key.use"), LangUtil.container()));
+            tooltip.accept(Component.translatable("chat.ars_additions.warp_index.unbound", Component.keybind("key.sneak"), Component.keybind("key.use"), LangUtil.container()));
         }
     }
 }

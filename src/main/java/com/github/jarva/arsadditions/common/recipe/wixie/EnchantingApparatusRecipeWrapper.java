@@ -25,7 +25,7 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
+import com.hollingsworth.arsnouveau.api.util.InvUtil;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -47,7 +47,7 @@ public class EnchantingApparatusRecipeWrapper extends MultiRecipeWrapper {
                 ItemStack result = apparatusRecipe.result();
                 if (apparatusRecipe instanceof EnchantmentRecipe enchantmentRecipe) {
                     ItemEnchantments enchantments = EnchantmentHelper.getEnchantmentsForCrafting(stack);
-                    Optional<Holder.Reference<Enchantment>> enchantment = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolder(enchantmentRecipe.enchantmentKey);
+                    Optional<Holder.Reference<Enchantment>> enchantment = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(enchantmentRecipe.enchantmentKey);
                     if (enchantment.isEmpty() || !enchantment.get().isBound())
                         continue;
                     if (enchantments.getLevel(enchantment.get()) != enchantmentRecipe.enchantLevel)
@@ -75,7 +75,7 @@ public class EnchantingApparatusRecipeWrapper extends MultiRecipeWrapper {
                 for (BlockPos p : cauldronTile.getInventories()) {
                     BlockEntity be = world.getBlockEntity(p);
                     if (be == null) continue;
-                    IItemHandler handler = serverLevel.getCapability(Capabilities.ItemHandler.BLOCK, p, serverLevel.getBlockState(p), be, null);
+                    var handler = serverLevel.getCapability(Capabilities.Item.BLOCK, p, serverLevel.getBlockState(p), be, null);
                     if (handler != null) {
                         filterables.add(new FilterableItemHandler(handler));
                     }
@@ -84,14 +84,14 @@ public class EnchantingApparatusRecipeWrapper extends MultiRecipeWrapper {
                 SlotReference slot = inventoryManager.findItem(is -> is.is(Items.BOOK) || enchantmentRecipe.doesReagentMatch(new ApparatusRecipeInput(is, List.of(), null), serverLevel, null), InteractType.EXTRACT);
                 if (slot.isEmpty()) return null;
 
-                IItemHandler foundHandler = slot.getHandler();
+                var foundHandler = slot.getHandler();
                 if (foundHandler == null) return null;
-                ItemStack found = foundHandler.getStackInSlot(slot.getSlot()).copy();
+                ItemStack found = InvUtil.stackAt(foundHandler, slot.getSlot());
                 items.add(found);
 
                 ItemStack output = found.getItem() == Items.BOOK ? new ItemStack(Items.ENCHANTED_BOOK) : found.copy();
                 ItemEnchantments.Mutable enchantments = new ItemEnchantments.Mutable(EnchantmentHelper.getEnchantmentsForCrafting(output));
-                Optional<Holder.Reference<Enchantment>> enchantment = world.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolder(enchantmentRecipe.enchantmentKey);
+                Optional<Holder.Reference<Enchantment>> enchantment = world.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(enchantmentRecipe.enchantmentKey);
                 if (enchantment.isEmpty() || !enchantment.get().isBound())
                     return null;
                 enchantments.set(enchantment.get(), enchantmentRecipe.enchantLevel);

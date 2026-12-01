@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "ars_additions:wayfinder"
+        "recipes": "ars_additions:wayfinder"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

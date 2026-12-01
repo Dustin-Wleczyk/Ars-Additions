@@ -13,13 +13,13 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
-public record ImbueSpellScrollRecipe(ResourceLocation id) implements IImbuementRecipe {
+public record ImbueSpellScrollRecipe(Identifier id) implements IImbuementRecipe {
     @Override
     public boolean matches(ImbuementTile imbuementTile, Level pLevel) {
         ItemStack reagent = imbuementTile.stack;
@@ -49,38 +49,27 @@ public record ImbueSpellScrollRecipe(ResourceLocation id) implements IImbuementR
     }
 
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return false;
-    }
-
-    @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<ImbueSpellScrollRecipe> getSerializer() {
         return AddonRecipeRegistry.IMBUE_SCROLL_SERIALIZER.get();
     }
 
     @Override
-    public RecipeType<?> getType() {
+    public RecipeType<ImbueSpellScrollRecipe> getType() {
         return AddonRecipeRegistry.IMBUE_SCROLL_TYPE.get();
     }
 
-    public static class Serializer implements RecipeSerializer<ImbueSpellScrollRecipe> {
+    public static class Serializer {
         public static final MapCodec<ImbueSpellScrollRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                ResourceLocation.CODEC.fieldOf("id").forGetter(ImbueSpellScrollRecipe::id)
+                Identifier.CODEC.fieldOf("id").forGetter(ImbueSpellScrollRecipe::id)
         ).apply(instance, ImbueSpellScrollRecipe::new));
 
         public static final StreamCodec<RegistryFriendlyByteBuf, ImbueSpellScrollRecipe> STREAM_CODEC = StreamCodec.composite(
-                ResourceLocation.STREAM_CODEC, ImbueSpellScrollRecipe::id,
+                Identifier.STREAM_CODEC, ImbueSpellScrollRecipe::id,
                 ImbueSpellScrollRecipe::new
         );
 
-        @Override
-        public MapCodec<ImbueSpellScrollRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, ImbueSpellScrollRecipe> streamCodec() {
-            return STREAM_CODEC;
+        public static RecipeSerializer<ImbueSpellScrollRecipe> create() {
+            return new RecipeSerializer<>(CODEC, STREAM_CODEC);
         }
     }
 }

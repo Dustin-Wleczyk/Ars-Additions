@@ -40,7 +40,7 @@ public record PacketRequestEntitySearch(int targetEntityId, InteractionHand hand
     public void handleData(IPayloadContext context) {
         context.enqueueWork(() -> {
             var player = context.player();
-            if (!player.level().isClientSide) {
+            if (!player.level().isClientSide()) {
                 return;
             }
 

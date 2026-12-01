@@ -7,10 +7,8 @@ import com.hollingsworth.arsnouveau.client.gui.Color;
 import com.hollingsworth.arsnouveau.common.items.data.WarpScrollData;
 import com.hollingsworth.arsnouveau.common.util.PortUtil;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.Screen;
@@ -18,13 +16,12 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.github.jarva.arsadditions.common.menu.WarpNexusInventory;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -33,13 +30,11 @@ import java.util.function.Supplier;
 public class WarpNexusScreen extends Screen {
 
     private final ContainerLevelAccess access;
-    private final ItemStackHandler handler;
-    private int maxScale;
-    private float scaleFactor;
+    private final WarpNexusInventory handler;
     public int leftStart;
     public int topStart = 0;
 
-    public WarpNexusScreen(ContainerLevelAccess access, ItemStackHandler itemStackHandler) {
+    public WarpNexusScreen(ContainerLevelAccess access, WarpNexusInventory itemStackHandler) {
         super(Component.literal("Warp Nexus"));
         this.access = access;
         this.handler = itemStackHandler;
@@ -48,8 +43,6 @@ public class WarpNexusScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-        this.maxScale = this.getMaxAllowedScale();
-        this.scaleFactor = 1.0f;
 
         if (this.minecraft == null) return;
 
@@ -58,19 +51,19 @@ public class WarpNexusScreen extends Screen {
 
         leftStart = (width / 2) - 150;
 
-        int slots = handler.getSlots();
+        int slots = handler.getContainerSize();
 
         HashMap<Integer, ItemStack> filled = new HashMap<>();
         for (int i = 0; i < slots; i++) {
-            ItemStack scroll = handler.getStackInSlot(i);
+            ItemStack scroll = handler.getItem(i);
             if (scroll.is(Items.AIR)) continue;
             filled.put(i, scroll);
         }
 
         if (filled.isEmpty()) {
-            this.minecraft.setScreen(null);
+            this.minecraft.gui.setScreen(null);
             PortUtil.sendMessage(this.minecraft.player, Component.translatable("chat.ars_additions.warp_nexus.no_scrolls"));
-            PortUtil.sendMessage(this.minecraft.player, Component.translatable("chat.ars_additions.warp_nexus.no_scrolls.instruction", this.minecraft.options.keyShift.getKey().getDisplayName(), this.minecraft.options.keyUse.getKey().getDisplayName()));
+            PortUtil.sendMessage(this.minecraft.player, Component.translatable("chat.ars_additions.warp_nexus.no_scrolls.instruction", this.minecraft.options.keyShift.getTranslatedKeyMessage(), this.minecraft.options.keyUse.getTranslatedKeyMessage()));
             return;
         }
 
@@ -84,29 +77,14 @@ public class WarpNexusScreen extends Screen {
                         access.execute((_level, pos) -> {
                             TeleportNexusPacket.teleport(i, pos);
                         });
-                        this.minecraft.setScreen(null);
+                        this.minecraft.gui.setScreen(null);
                     }, Supplier::get) {
-                        public static final WidgetSprites SPRITES = new WidgetSprites(ArsAdditions.prefix("widget/button"), ResourceLocation.withDefaultNamespace("widget/button_disabled"), ArsAdditions.prefix("widget/button_highlighted"));
+                        public static final WidgetSprites SPRITES = new WidgetSprites(ArsAdditions.prefix("widget/button"), Identifier.withDefaultNamespace("widget/button_disabled"), ArsAdditions.prefix("widget/button_highlighted"));
                         @Override
-                        protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-                            Minecraft minecraft = Minecraft.getInstance();
-                            guiGraphics.setColor(1.0F, 1.0F, 1.0F, this.alpha);
-                            RenderSystem.enableBlend();
-                            RenderSystem.enableDepthTest();
-                            guiGraphics.blitSprite(SPRITES.get(this.active, this.isHoveredOrFocused()), this.getX(), this.getY(), this.getWidth(), this.getHeight());
-                            guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-                            int i = this.getFGColor();
-                            this.renderString(guiGraphics, minecraft.font, i | Mth.ceil(this.alpha * 255.0F) << 24);
-                        }
-                        private int getTextureY() {
-                            int i = 0;
-                            if (!this.active) {
-                                i = 2;
-                            } else if (this.isHoveredOrFocused()) {
-                                i = 1;
-                            }
-
-                            return i * 20;
+                        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+                            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITES.get(this.active, this.isHoveredOrFocused()),
+                                    this.getX(), this.getY(), this.getWidth(), this.getHeight(), this.alpha);
+                            extractDefaultLabel(graphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
                         }
                     }
             );
@@ -124,36 +102,26 @@ public class WarpNexusScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        if (access.evaluate((level, pos) -> !level.getBlockState(pos).is(AddonBlockRegistry.WARP_NEXUS.get()) || this.minecraft.player.blockPosition().distToCenterSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > Math.pow(this.minecraft.player.getAttribute(Attributes.BLOCK_INTERACTION_RANGE).getValue(), 2), true)) {
-            this.minecraft.setScreen(null);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        if (access.evaluate((level, pos) -> !level.getBlockState(pos).is(AddonBlockRegistry.WARP_NEXUS.get())
+                || this.minecraft.player.blockPosition().distToCenterSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5)
+                > Math.pow(this.minecraft.player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE), 2), true)) {
+            this.minecraft.gui.setScreen(null);
             return;
         }
-        PoseStack matrixStack = guiGraphics.pose();
-        matrixStack.pushPose();
-        if (scaleFactor != 1) {
-            matrixStack.scale(scaleFactor, scaleFactor, scaleFactor);
-            mouseX /= scaleFactor;
-            mouseY /= scaleFactor;
-        }
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
-        renderAfterScale(guiGraphics, mouseX, mouseY, partialTick);
-        matrixStack.popPose();
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        renderAfterScale(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
-        renderAfterScale(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+        renderAfterScale(graphics, mouseX, mouseY, partialTick);
     }
 
-    private int getMaxAllowedScale() {
-        return this.minecraft.getWindow().calculateScale(0, this.minecraft.isEnforceUnicode());
-    }
-    
-    public void renderAfterScale(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void renderAfterScale(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         if (topStart >= 0) {
-            guiGraphics.drawCenteredString(this.font, Component.literal("Warp Nexus"), width / 2, topStart + 8, new Color(255, 255, 255).getRGB());
+            graphics.centeredText(this.font, Component.literal("Warp Nexus"), width / 2, topStart + 8, new Color(255, 255, 255).getRGB());
         }
     }
 }

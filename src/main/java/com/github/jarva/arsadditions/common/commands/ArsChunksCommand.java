@@ -1,7 +1,7 @@
 package com.github.jarva.arsadditions.common.commands;
 
 import com.github.jarva.arsadditions.server.storage.ChunkLoadingData;
-import com.mojang.authlib.GameProfile;
+import net.minecraft.server.players.NameAndId;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -28,17 +28,17 @@ public class ArsChunksCommand {
         dispatcher.register(Commands.literal("ars-chunks")
                 .executes(ArsChunksCommand::listSelfChunks)
                 .then(Commands.argument("player", GameProfileArgument.gameProfile())
-                        .requires(source -> source.hasPermission(2))
+                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .executes(ctx -> listChunks(ctx, GameProfileArgument.getGameProfiles(ctx, "player")))
                 )
                 .then(Commands.literal("uuid")
-                        .requires(source -> source.hasPermission(2))
+                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(Commands.argument("id", UuidArgument.uuid())
                                 .executes(ctx -> listChunksForUuid(ctx.getSource(), UuidArgument.getUuid(ctx, "id")))
                         )
                 )
                 .then(Commands.literal("all")
-                        .requires(source -> source.hasPermission(2))
+                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .executes(ctx -> listAllChunks(ctx.getSource()))
                 )
         );
@@ -53,23 +53,23 @@ public class ArsChunksCommand {
         return 0;
     }
 
-    private static int listChunks(CommandContext<CommandSourceStack> ctx, Collection<GameProfile> targets) {
+    private static int listChunks(CommandContext<CommandSourceStack> ctx, Collection<NameAndId> targets) {
         CommandSourceStack source = ctx.getSource();
         int count = 0;
-        for (GameProfile target : targets) {
+        for (NameAndId target : targets) {
             count += listChunksForProfile(source, target);
         }
         return count > 0 ? 1 : 0;
     }
 
     private static int listChunksForPlayer(CommandSourceStack source, ServerPlayer target) {
-        return listChunksForProfile(source, target.getGameProfile());
+        return listChunksForProfile(source, new NameAndId(target.getGameProfile()));
     }
 
-    private static int listChunksForProfile(CommandSourceStack source, GameProfile profile) {
-        UUID uuid = profile.getId();
+    private static int listChunksForProfile(CommandSourceStack source, NameAndId profile) {
+        UUID uuid = profile.id();
         if (uuid == null) {
-            source.sendFailure(Component.literal("Unknown UUID for player '" + profile.getName() + "'."));
+            source.sendFailure(Component.literal("Unknown UUID for player '" + profile.name() + "'."));
             return 0;
         }
         MinecraftServer server = source.getServer();
@@ -77,17 +77,17 @@ public class ArsChunksCommand {
 
         int total = chunksByDim.values().stream().mapToInt(Set::size).sum();
         if (total == 0) {
-            source.sendSuccess(() -> Component.literal("No chunk loading tickets for " + profile.getName() + "."), false);
+            source.sendSuccess(() -> Component.literal("No chunk loading tickets for " + profile.name() + "."), false);
             return 0;
         }
 
-        source.sendSuccess(() -> Component.literal("Chunk loading tickets for " + profile.getName() + " (" + total + " total):"), false);
+        source.sendSuccess(() -> Component.literal("Chunk loading tickets for " + profile.name() + " (" + total + " total):"), false);
         for (Map.Entry<ResourceKey<Level>, Set<ChunkPos>> entry : chunksByDim.entrySet()) {
             if (entry.getValue().isEmpty()) continue;
-            String dimName = entry.getKey().location().toString();
+            String dimName = entry.getKey().identifier().toString();
             Set<ChunkPos> chunks = entry.getValue();
             String positions = chunks.stream()
-                    .map(pos -> pos.x + "," + pos.z)
+                    .map(pos -> pos.x() + "," + pos.z())
                     .collect(Collectors.joining(" | "));
             source.sendSuccess(() -> Component.literal(dimName + " = " + chunks.size() + " chunks"), false);
             source.sendSuccess(() -> Component.literal("Chunks: " + positions), false);
@@ -110,10 +110,10 @@ public class ArsChunksCommand {
         source.sendSuccess(() -> Component.literal("Chunk loading tickets for " + displayName + " (" + total + " total):"), false);
         for (Map.Entry<ResourceKey<Level>, Set<ChunkPos>> entry : chunksByDim.entrySet()) {
             if (entry.getValue().isEmpty()) continue;
-            String dimName = entry.getKey().location().toString();
+            String dimName = entry.getKey().identifier().toString();
             Set<ChunkPos> chunks = entry.getValue();
             String positions = chunks.stream()
-                    .map(pos -> pos.x + "," + pos.z)
+                    .map(pos -> pos.x() + "," + pos.z())
                     .collect(Collectors.joining(" | "));
             source.sendSuccess(() -> Component.literal(dimName + " = " + chunks.size() + " chunks"), false);
             source.sendSuccess(() -> Component.literal("Chunks: " + positions), false);
@@ -127,9 +127,9 @@ public class ArsChunksCommand {
         if (online != null) {
             return online.getName().getString();
         }
-        return server.getProfileCache()
+        return server.services().nameToIdCache()
                 .get(uuid)
-                .map(GameProfile::getName)
+                .map(NameAndId::name)
                 .orElse(uuid.toString());
     }
 

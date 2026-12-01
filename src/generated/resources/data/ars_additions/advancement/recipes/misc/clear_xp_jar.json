@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "ars_additions:clear_xp_jar"
+        "recipes": "ars_additions:clear_xp_jar"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

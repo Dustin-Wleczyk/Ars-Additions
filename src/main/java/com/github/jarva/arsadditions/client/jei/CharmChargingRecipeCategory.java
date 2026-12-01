@@ -10,7 +10,7 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.RecipeType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -26,7 +26,7 @@ public class CharmChargingRecipeCategory extends MultiInputCategory<CharmChargin
         super(helper, imbuementRecipe -> {
             var stack = imbuementRecipe.input().getDefaultInstance();
 
-            return new MultiProvider(stack, List.of(), Ingredient.of(stack));
+            return new MultiProvider(stack, List.of(), Ingredient.of(stack.getItem()));
         });
         background = helper.createBlankDrawable(126, 108);
         icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(BlockRegistry.IMBUEMENT_BLOCK));
@@ -43,8 +43,13 @@ public class CharmChargingRecipeCategory extends MultiInputCategory<CharmChargin
     }
 
     @Override
-    public IDrawable getBackground() {
-        return background;
+    public int getWidth() {
+        return background.getWidth();
+    }
+
+    @Override
+    public int getHeight() {
+        return background.getHeight();
     }
 
     @Override
@@ -53,9 +58,9 @@ public class CharmChargingRecipeCategory extends MultiInputCategory<CharmChargin
     }
 
     @Override
-    public void draw(RecipeHolder<CharmChargingRecipe> recipeHolder, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
+    public void draw(RecipeHolder<CharmChargingRecipe> recipeHolder, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
         CharmChargingRecipe recipe = recipeHolder.value();
         Font renderer = Minecraft.getInstance().font;
-        guiGraphics.drawString(renderer,  Component.translatable("ars_additions.source_per_charge", recipe.costPerCharge()), 0, 100, 10,false);
+        guiGraphics.text(renderer,  Component.translatable("ars_additions.source_per_charge", recipe.costPerCharge()), 0, 100, 0xff00000a,false);
     }
 }

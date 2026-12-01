@@ -2,18 +2,10 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "ars_nouveau:purple_archwood_log"
-    },
-    {
-      "item": "minecraft:compass"
-    },
-    {
-      "tag": "c:gems/source"
-    },
-    {
-      "item": "ars_additions:wayfinder"
-    }
+    "ars_nouveau:purple_archwood_log",
+    "minecraft:compass",
+    "#c:gems/source",
+    "ars_additions:wayfinder"
   ],
   "result": {
     "count": 1,

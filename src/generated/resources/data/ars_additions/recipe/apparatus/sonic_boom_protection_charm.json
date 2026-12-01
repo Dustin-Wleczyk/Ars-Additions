@@ -2,19 +2,11 @@
   "type": "ars_nouveau:enchanting_apparatus",
   "keepNbtOfReagent": false,
   "pedestalItems": [
-    {
-      "item": "minecraft:sculk"
-    },
-    {
-      "item": "minecraft:shield"
-    },
-    {
-      "item": "minecraft:white_wool"
-    }
+    "minecraft:sculk",
+    "minecraft:shield",
+    "minecraft:white_wool"
   ],
-  "reagent": {
-    "item": "minecraft:glass_bottle"
-  },
+  "reagent": "minecraft:glass_bottle",
   "result": {
     "count": 1,
     "id": "ars_additions:sonic_boom_protection_charm"

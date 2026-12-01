@@ -12,6 +12,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -26,7 +27,7 @@ public interface MarkData {
     Codec<MarkData> CODEC = MarkDataRegistry.MARK_DATA_REGISTRY.byNameCodec().dispatch(MarkData::codec, Function.identity());
     StreamCodec<RegistryFriendlyByteBuf, MarkData> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC).cast();
 
-    default void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {}
+    default void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, EquipmentSlot slot) {}
 
     default void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {}
 

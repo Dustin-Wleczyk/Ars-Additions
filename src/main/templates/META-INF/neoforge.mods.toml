@@ -42,8 +42,8 @@ side="BOTH"
 
 [[dependencies.${mod_id}]]
 modId="curios"
-mandatory=true
-versionRange="[1.21-9.0.0,)"
+type="required"
+versionRange="[17.0.0-beta.3+26.3,)"
 ordering="AFTER"
 side="BOTH"
 [dependencies.${mod_id}.mc-publish]
@@ -52,8 +52,8 @@ modrinth="curios"
 
 [[dependencies.${mod_id}]]
 modId="ars_nouveau"
-mandatory=true
-versionRange="[5.0.0,)"
+type="required"
+versionRange="[5.13.5,)"
 ordering="AFTER"
 side="BOTH"
 

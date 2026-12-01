@@ -5,7 +5,7 @@ import com.github.jarva.arsadditions.setup.registry.AddonDataComponentRegistry;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.RegistryCodecs;
+import net.minecraft.core.registries.codec.RegistryCodecs;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -28,7 +28,7 @@ public record ExplorationScrollData(Optional<HolderSet<Structure>> structure, Op
     }
 
     public static final Codec<ExplorationScrollData> CODEC = RecordCodecBuilder.create(inst -> inst.group(
-            RegistryCodecs.homogeneousList(Registries.STRUCTURE).optionalFieldOf("structure").forGetter(ExplorationScrollData::structure),
+            RegistryCodecs.holderSet(Registries.STRUCTURE).optionalFieldOf("structure").forGetter(ExplorationScrollData::structure),
             Vec3.CODEC.optionalFieldOf("pos").forGetter(ExplorationScrollData::pos),
             ExtraCodecs.POSITIVE_INT.optionalFieldOf("search_radius", 50).forGetter(ExplorationScrollData::searchRadius),
             Codec.BOOL.optionalFieldOf("skip_existing_chunks", true).forGetter(ExplorationScrollData::skipKnownStructures)

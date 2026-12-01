@@ -7,10 +7,11 @@ import com.hollingsworth.arsnouveau.api.ritual.AbstractRitual;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -35,7 +36,7 @@ public class RitualChunkLoading extends AbstractRitual {
     protected void tick() {
         Level world = getWorld();
 
-        if (world == null || world.isClientSide || getPos() == null) return;
+        if (world == null || world.isClientSide() || getPos() == null) return;
 
         if (activatedPlayer == null) {
             BlockPos blockPos = getPos();
@@ -73,9 +74,9 @@ public class RitualChunkLoading extends AbstractRitual {
 
         int radius = getRadius();
 
-        ChunkPos chunk = new ChunkPos(getPos());
-        for (int x = chunk.x - radius; x <= chunk.x + radius; x++) {
-            for (int z = chunk.z - radius; z <= chunk.z + radius; z++) {
+        ChunkPos chunk = ChunkPos.containing(getPos());
+        for (int x = chunk.x() - radius; x <= chunk.x() + radius; x++) {
+            for (int z = chunk.z() - radius; z <= chunk.z() + radius; z++) {
                 chunks.add(new ChunkPos(x, z));
             }
         }
@@ -113,7 +114,7 @@ public class RitualChunkLoading extends AbstractRitual {
     public Optional<Item> getConfiguredItem() {
         if (getWorld() == null) return Optional.empty();
 
-        ResourceLocation item = ResourceLocation.tryParse(ServerConfig.SERVER.chunkloading_radius_increment_item.get());
+        Identifier item = Identifier.tryParse(ServerConfig.SERVER.chunkloading_radius_increment_item.get());
         if (item == null) return Optional.empty();
 
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, item);
@@ -126,7 +127,7 @@ public class RitualChunkLoading extends AbstractRitual {
         Level world = getWorld();
         BlockPos blockPos = getPos();
         if (world == null || blockPos == null) return false;
-        if (world.isClientSide) return true;
+        if (world.isClientSide()) return true;
 
         if (player == null) {
             Player nearby = getNearestPlayer(blockPos);
@@ -188,9 +189,9 @@ public class RitualChunkLoading extends AbstractRitual {
         return "The Ritual of Arcane Permanence force-loads surrounding chunks when provided with a constant stream of source.";
     }
 
-    public static ResourceLocation RESOURCE_LOCATION = ArsAdditions.prefix("ritual_chunk_loading");
+    public static Identifier RESOURCE_LOCATION = ArsAdditions.prefix("ritual_chunk_loading");
     @Override
-    public ResourceLocation getRegistryName() {
+    public Identifier getRegistryName() {
         return RESOURCE_LOCATION;
     }
 
@@ -210,16 +211,14 @@ public class RitualChunkLoading extends AbstractRitual {
         super.write(provider, tag);
         tag.putInt("ticksSinceStart", ticksSinceStart);
         if (activatedPlayer != null) {
-            tag.putUUID("activatedPlayer", activatedPlayer);
+            tag.store("activatedPlayer", UUIDUtil.CODEC, activatedPlayer);
         }
     }
 
     @Override
     public void read(HolderLookup.Provider provider, CompoundTag tag) {
         super.read(provider, tag);
-        ticksSinceStart = tag.getInt("ticksSinceStart");
-        if (tag.contains("activatedPlayer")) {
-            activatedPlayer = tag.getUUID("activatedPlayer");
-        }
+        ticksSinceStart = tag.getIntOr("ticksSinceStart", 0);
+        activatedPlayer = tag.read("activatedPlayer", UUIDUtil.CODEC).orElse(null);
     }
 }

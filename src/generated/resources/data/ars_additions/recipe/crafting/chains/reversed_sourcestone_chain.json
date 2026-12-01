@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "ars_additions:polished_sourcestone_chain"
-    }
+    "ars_additions:polished_sourcestone_chain"
   ],
   "result": {
     "count": 1,

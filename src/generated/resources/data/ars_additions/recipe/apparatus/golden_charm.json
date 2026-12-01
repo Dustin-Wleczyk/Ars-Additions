@@ -2,25 +2,13 @@
   "type": "ars_nouveau:enchanting_apparatus",
   "keepNbtOfReagent": false,
   "pedestalItems": [
-    {
-      "item": "minecraft:golden_helmet"
-    },
-    {
-      "item": "minecraft:golden_chestplate"
-    },
-    {
-      "item": "minecraft:golden_leggings"
-    },
-    {
-      "item": "minecraft:golden_boots"
-    },
-    {
-      "item": "minecraft:gilded_blackstone"
-    }
+    "minecraft:golden_helmet",
+    "minecraft:golden_chestplate",
+    "minecraft:golden_leggings",
+    "minecraft:golden_boots",
+    "minecraft:gilded_blackstone"
   ],
-  "reagent": {
-    "item": "minecraft:glass_bottle"
-  },
+  "reagent": "minecraft:glass_bottle",
   "result": {
     "count": 1,
     "id": "ars_additions:golden_charm"

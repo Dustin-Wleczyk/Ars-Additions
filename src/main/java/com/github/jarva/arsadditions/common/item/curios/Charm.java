@@ -10,7 +10,7 @@ import com.github.jarva.arsadditions.setup.registry.CharmRegistry.CharmType;
 import com.hollingsworth.arsnouveau.api.event.DispelEvent;
 import com.hollingsworth.arsnouveau.api.item.ArsNouveauCurio;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
@@ -22,14 +22,15 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.LodestoneTracker;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -40,29 +41,29 @@ import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import org.jetbrains.annotations.Nullable;
 import top.theillusivec4.curios.api.SlotContext;
 
-import java.util.List;
+import java.util.function.Consumer;
 import java.util.Optional;
 
-@EventBusSubscriber(modid = ArsAdditions.MODID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = ArsAdditions.MODID)
 public class Charm extends ArsNouveauCurio {
     private final int uses;
 
-    public Charm(int uses) {
-        super(AddonItemRegistry.defaultItemProperties().stacksTo(1).durability(uses).component(AddonDataComponentRegistry.CHARM_DATA, new CharmData(uses)));
+    public Charm(Properties properties, int uses) {
+        super(properties.stacksTo(1).durability(uses).setNoCombineRepair().component(AddonDataComponentRegistry.CHARM_DATA, new CharmData(uses)));
         this.uses = uses;
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Item.TooltipContext context, List<Component> tooltip2, TooltipFlag flagIn) {
-        super.appendHoverText(stack, context, tooltip2, flagIn);
+    public void appendHoverText(ItemStack stack, @Nullable Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flagIn) {
+        super.appendHoverText(stack, context, display, tooltip, flagIn);
 
-        tooltip2.add(Component.translatable("tooltip.ars_additions.charm.desc").withStyle(ChatFormatting.GRAY));
+        tooltip.accept(Component.translatable("tooltip.ars_additions.charm.desc").withStyle(ChatFormatting.GRAY));
 
         int charges = CharmData.getOrDefault(stack, uses).charges();
-        tooltip2.add(Component.translatable("tooltip.ars_additions.charm.charges", charges, uses).withStyle(ChatFormatting.GOLD));
+        tooltip.accept(Component.translatable("tooltip.ars_additions.charm.charges", charges, uses).withStyle(ChatFormatting.GOLD));
 
         String descKey = Util.makeDescriptionId("tooltip", BuiltInRegistries.ITEM.getKey(this));
-        tooltip2.add(Component.translatable(descKey).withStyle(ChatFormatting.GRAY));
+        tooltip.accept(Component.translatable(descKey).withStyle(ChatFormatting.GRAY));
     }
 
     @Override
@@ -87,22 +88,7 @@ public class Charm extends ArsNouveauCurio {
     }
 
     @Override
-    public boolean canElytraFly(ItemStack stack, LivingEntity entity) {
-        return super.canElytraFly(stack, entity);
-    }
-
-    @Override
     public void setDamage(ItemStack stack, int damage) {}
-
-    @Override
-    public boolean isRepairable(ItemStack stack) {
-        return false;
-    }
-
-    @Override
-    public boolean isEnchantable(ItemStack stack) {
-        return false;
-    }
 
     @Override
     public boolean isDamageable(ItemStack stack) {
@@ -110,16 +96,16 @@ public class Charm extends ArsNouveauCurio {
     }
 
     @Override
-    public boolean isEnderMask(ItemStack stack, Player player, EnderMan endermanEntity) {
-        return isEnderMask(player, endermanEntity);
+    public boolean isGazeDisguise(ItemStack stack, Player player, @Nullable LivingEntity target) {
+        return target instanceof Enderman enderman && isEnderMask(player, enderman);
     }
 
     @Override
-    public boolean isEnderMask(SlotContext slotContext, EnderMan enderMan, ItemStack stack) {
+    public boolean isEnderMask(SlotContext slotContext, Enderman enderMan, ItemStack stack) {
         return isEnderMask(slotContext.entity(), enderMan);
     }
 
-    public boolean isEnderMask(LivingEntity entity, EnderMan enderMan) {
+    public boolean isEnderMask(LivingEntity entity, Enderman enderMan) {
         return CharmRegistry.processCharmEvent(entity, CharmType.ENDER_MASK, () -> {
             Vec3 view = entity.getViewVector(1.0F).normalize();
             Vec3 vec = new Vec3(enderMan.getX() - entity.getX(), enderMan.getEyeY() - entity.getEyeY(), enderMan.getZ() - entity.getZ());
@@ -159,7 +145,7 @@ public class Charm extends ArsNouveauCurio {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
         if (entity instanceof LivingEntity livingEntity) {
             tick(stack, livingEntity);
         }

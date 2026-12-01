@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "ars_additions:crafting/trapdoors/sourcestone_trapdoor"
+        "recipes": "ars_additions:crafting/trapdoors/sourcestone_trapdoor"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

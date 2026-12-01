@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "ars_additions:crafting/lanterns/archwood_lantern"
+        "recipes": "ars_additions:crafting/lanterns/archwood_lantern"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

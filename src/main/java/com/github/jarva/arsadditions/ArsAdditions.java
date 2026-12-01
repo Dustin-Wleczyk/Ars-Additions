@@ -13,14 +13,13 @@ import com.hollingsworth.arsnouveau.api.perk.PerkSlot;
 import com.hollingsworth.arsnouveau.api.registry.GenericRecipeRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
 import com.mojang.datafixers.util.Pair;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.InterModComms;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.neoforged.fml.event.lifecycle.InterModEnqueueEvent;
@@ -39,12 +38,11 @@ public class ArsAdditions {
 
     public ArsAdditions(IEventBus modEventBus, ModContainer modContainer) {
         AddonSetup.registers(modEventBus);
-        modContainer.registerConfig(ModConfig.Type.COMMON, CommonConfig.COMMON_SPEC);
-        modContainer.registerConfig(ModConfig.Type.SERVER, ServerConfig.SERVER_SPEC);
+        modContainer.registerConfig(ModConfig.Type.LOCAL, CommonConfig.COMMON_SPEC, MODID + "-common.toml");
+        modContainer.registerConfig(ModConfig.Type.SYNCED, ServerConfig.SERVER_SPEC, MODID + "-server.toml");
 
         ArsNouveauRegistry.init();
         modEventBus.addListener(this::common);
-        modEventBus.addListener(this::client);
         modEventBus.addListener(this::post);
         modEventBus.addListener(this::imc);
         modEventBus.addListener(this::registerTicketControllers);
@@ -55,18 +53,14 @@ public class ArsAdditions {
         Triggers.init();
     }
 
-    public static ResourceLocation prefix(String path){
-        return ResourceLocation.fromNamespaceAndPath(MODID, path);
+    public static Identifier prefix(String path){
+        return Identifier.fromNamespaceAndPath(MODID, path);
     }
 
     private void common(final FMLCommonSetupEvent event) {
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> {
             GenericRecipeRegistry.reloadAll(e.getServer().getRecipeManager());
         });
-    }
-
-    private void client(final FMLClientSetupEvent event) {
-        ArsAdditionsClient.clientSetup();
     }
 
     private void post(final FMLLoadCompleteEvent event) {

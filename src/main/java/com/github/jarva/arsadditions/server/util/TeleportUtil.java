@@ -43,8 +43,8 @@ public class TeleportUtil {
 
     public static void createTeleportDecoration(ServerLevel level, BlockPos pos) {
         level.sendParticles(ParticleTypes.PORTAL, pos.getX(), pos.getY() + 1.0, pos.getZ(), 10,
-                (level.random.nextDouble() - 0.5D) * 2.0D, -level.random.nextDouble(),
-                (level.random.nextDouble() - 0.5D) * 2.0D, 0.1f);
+                (level.getRandom().nextDouble() - 0.5D) * 2.0D, -level.getRandom().nextDouble(),
+                (level.getRandom().nextDouble() - 0.5D) * 2.0D, 0.1f);
         level.playSound(null, pos, SoundEvents.ILLUSIONER_CAST_SPELL, SoundSource.NEUTRAL, 1.0f, 1.0f);
     }
 }

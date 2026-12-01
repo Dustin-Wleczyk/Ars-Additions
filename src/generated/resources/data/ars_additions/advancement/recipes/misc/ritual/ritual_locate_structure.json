@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "ars_additions:ritual/ritual_locate_structure"
+        "recipes": "ars_additions:ritual/ritual_locate_structure"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

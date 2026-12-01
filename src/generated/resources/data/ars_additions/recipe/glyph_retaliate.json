@@ -2,12 +2,8 @@
   "type": "ars_nouveau:glyph",
   "exp": 160,
   "inputs": [
-    {
-      "item": "minecraft:netherite_sword"
-    },
-    {
-      "item": "minecraft:enchanted_book"
-    }
+    "minecraft:netherite_sword",
+    "minecraft:enchanted_book"
   ],
   "output": {
     "count": 1,

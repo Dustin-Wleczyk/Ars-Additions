@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "ars_additions:ritual/ritual_chunk_loading"
+        "recipes": "ars_additions:ritual/ritual_chunk_loading"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

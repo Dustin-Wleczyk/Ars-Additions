@@ -12,32 +12,35 @@ import com.hollingsworth.arsnouveau.common.datagen.ItemTagProvider;
 import com.hollingsworth.arsnouveau.common.lib.LibBlockNames;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
-import net.minecraft.advancements.critereon.InventoryChangeTrigger;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.data.PackOutput;
+import net.minecraft.advancements.triggers.InventoryChangeTrigger;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.data.recipes.*;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.common.conditions.IConditionBuilder;
 
 import java.util.HashMap;
-import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 
 import static com.github.jarva.arsadditions.setup.registry.AddonBlockRegistry.getBlock;
 
-public class RecipeDatagen extends com.hollingsworth.arsnouveau.common.datagen.RecipeDatagen implements IConditionBuilder {
-    public RecipeDatagen(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> pRegistries) {
-        super(packOutput, pRegistries);
+public class RecipeDatagen extends com.hollingsworth.arsnouveau.common.datagen.RecipeDatagen {
+    public RecipeDatagen(BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements) {
+        super(recipes, advancements);
     }
 
     @Override
-    protected void buildRecipes(RecipeOutput pRecipeOutput) {
-        this.consumer = pRecipeOutput;
+    protected void buildRecipes() {
+        this.consumer = output;
 
         addChainRecipe(getBlock(AddonBlockNames.ARCHWOOD_CHAIN), BlockRegistry.ARCHWOOD_PLANK);
         addChainRecipe(getBlock(AddonBlockNames.GOLDEN_CHAIN), Items.GOLD_INGOT);
@@ -77,7 +80,7 @@ public class RecipeDatagen extends com.hollingsworth.arsnouveau.common.datagen.R
         for (String name : AddonBlockNames.DECORATIVE_SOURCESTONES) {
             Block block = AddonBlockRegistry.getBlock(name);
             addStonecutter(sourcestone, block);
-            shapelessBuilder(sourcestone).requires(block).save(consumer, getRecipeId(block, "crafting/revert/", true).withSuffix("_to_sourcestone"));
+            shapelessBuilder(sourcestone).requires(block).save(consumer, ResourceKey.create(Registries.RECIPE, getRecipeId(block, "crafting/revert/", true).withSuffix("_to_sourcestone")));
         }
 
         addDoorRecipe(AddonBlockRegistry.getBlock(AddonBlockNames.SOURCESTONE_DOOR), BlockRegistry.getBlock(LibBlockNames.SOURCESTONE), true);
@@ -94,7 +97,7 @@ public class RecipeDatagen extends com.hollingsworth.arsnouveau.common.datagen.R
                 .pattern("mmm")
                 .define('s', Items.STRING)
                 .define('g', Items.GOLD_INGOT)
-                .define('m', Items.PURPLE_WOOL)
+                .define('m', Blocks.WOOL.purple())
                 .define('e', Items.ENDER_PEARL)
                 .save(consumer);
 
@@ -119,21 +122,21 @@ public class RecipeDatagen extends com.hollingsworth.arsnouveau.common.datagen.R
     }
 
     public void addClearRecipe(ItemLike item) {
-        shapelessBuilder(item).requires(item).save(consumer, getRecipeId(item, "clear_"));
+        shapelessBuilder(item).requires(item).save(consumer, ResourceKey.create(Registries.RECIPE, getRecipeId(item, "clear_")));
     }
 
-    public void addRitualRecipe(ResourceLocation id, Function<ShapelessRecipeBuilder, ShapelessRecipeBuilder> modifier) {
+    public void addRitualRecipe(Identifier id, Function<ShapelessRecipeBuilder, ShapelessRecipeBuilder> modifier) {
         addRitualRecipe(id, modifier, null);
     }
 
-    public void addRitualRecipe(ResourceLocation id, Function<ShapelessRecipeBuilder, ShapelessRecipeBuilder> modifier, ICondition condition) {
+    public void addRitualRecipe(Identifier id, Function<ShapelessRecipeBuilder, ShapelessRecipeBuilder> modifier, ICondition condition) {
         ShapelessRecipeBuilder ritualBuilder = modifier.apply(shapelessBuilder(RitualRegistry.getRitualItemMap().get(id)));
 
         if (condition != null) {
             RecipeOutput conditional = consumer.withConditions(condition);
-            ritualBuilder.save(conditional, id.withPrefix("ritual/"));
+            ritualBuilder.save(conditional, ResourceKey.create(Registries.RECIPE, id.withPrefix("ritual/")));
         } else {
-            ritualBuilder.save(consumer, id.withPrefix("ritual/"));
+            ritualBuilder.save(consumer, ResourceKey.create(Registries.RECIPE, id.withPrefix("ritual/")));
         }
 
     }
@@ -143,7 +146,7 @@ public class RecipeDatagen extends com.hollingsworth.arsnouveau.common.datagen.R
     }
 
     public void addButtonRecipe(ItemLike result, ItemLike material, boolean stonecutter) {
-        shapelessBuilder(result).requires(material).save(consumer, getRecipeId(result, "crafting/buttons/"));
+        shapelessBuilder(result).requires(material).save(consumer, ResourceKey.create(Registries.RECIPE, getRecipeId(result, "crafting/buttons/")));
 
         if (stonecutter) {
             addStonecutter(result, material);
@@ -158,7 +161,7 @@ public class RecipeDatagen extends com.hollingsworth.arsnouveau.common.datagen.R
         shapedBuilder(result)
                 .pattern("mm")
                 .define('m', material)
-                .save(consumer, getRecipeId(result, "crafting/trapdoors/"));
+                .save(consumer, ResourceKey.create(Registries.RECIPE, getRecipeId(result, "crafting/trapdoors/")));
         if (stonecutter) {
             addStonecutter(result, material);
         }
@@ -174,7 +177,7 @@ public class RecipeDatagen extends com.hollingsworth.arsnouveau.common.datagen.R
                 .pattern("mm")
                 .pattern("mm")
                 .define('m', material)
-                .save(consumer, getRecipeId(result, "crafting/doors/"));
+                .save(consumer, ResourceKey.create(Registries.RECIPE, getRecipeId(result, "crafting/doors/")));
         if (stonecutter) {
             addStonecutter(result, material);
         }
@@ -190,7 +193,7 @@ public class RecipeDatagen extends com.hollingsworth.arsnouveau.common.datagen.R
                 .pattern("mmm")
                 .pattern("mmm")
                 .define('m', material)
-                .save(consumer, RecipeBuilder.getDefaultRecipeId(result).withPrefix("crafting/walls/"));
+                .save(consumer, ResourceKey.create(Registries.RECIPE, getRecipeId(result, "crafting/walls/")));
         if (stonecutter) {
             addStonecutter(result, material);
         }
@@ -207,7 +210,7 @@ public class RecipeDatagen extends com.hollingsworth.arsnouveau.common.datagen.R
                 .pattern("i")
                 .define('i', Items.IRON_NUGGET)
                 .define('m', material)
-                .save(consumer, getRecipeId(result, "crafting/chains/"));
+                .save(consumer, ResourceKey.create(Registries.RECIPE, getRecipeId(result, "crafting/chains/")));
         if (stonecutter) {
             addStonecutter(result, material);
         }
@@ -229,37 +232,37 @@ public class RecipeDatagen extends com.hollingsworth.arsnouveau.common.datagen.R
                 .define('i', Items.IRON_NUGGET)
                 .define('m', material)
                 .define('s', center)
-                .save(consumer, getRecipeId(result, "crafting/lanterns/"));
+                .save(consumer, ResourceKey.create(Registries.RECIPE, getRecipeId(result, "crafting/lanterns/")));
     }
 
     public void addBiDirectionalRecipe(ItemLike a, ItemLike b) {
         addBiDirectionalRecipe(a, b, (item) -> item);
     }
 
-    public void addBiDirectionalRecipe(ItemLike a, ItemLike b, Function<ResourceLocation, ResourceLocation> applicator) {
-        shapelessBuilder(a).requires(b).save(consumer, applicator.apply(getRecipeId(a, "reversed_")));
-        shapelessBuilder(b).requires(a).save(consumer, applicator.apply(getRecipeId(b, "reversed_")));
+    public void addBiDirectionalRecipe(ItemLike a, ItemLike b, Function<Identifier, Identifier> applicator) {
+        shapelessBuilder(a).requires(b).save(consumer, ResourceKey.create(Registries.RECIPE, applicator.apply(getRecipeId(a, "reversed_"))));
+        shapelessBuilder(b).requires(a).save(consumer, ResourceKey.create(Registries.RECIPE, applicator.apply(getRecipeId(b, "reversed_"))));
     }
 
-    private final HashMap<ResourceLocation, Integer> STONECUTTER_COUNTER = new HashMap<>();
+    private final HashMap<Identifier, Integer> STONECUTTER_COUNTER = new HashMap<>();
 
     public void addStonecutter(ItemLike input, ItemLike output) {
-        ResourceLocation location = getRecipeId(input, "crafting/stonecutter/", true);
+        Identifier location = getRecipeId(input, "crafting/stonecutter/", true);
         int counter = STONECUTTER_COUNTER.getOrDefault(location, 0);
-        SingleItemRecipeBuilder.stonecutting(Ingredient.of(input), RecipeCategory.DECORATIONS, output).unlockedBy("has_journal", InventoryChangeTrigger.TriggerInstance.hasItems(ItemsRegistry.WORN_NOTEBOOK)).save(consumer, location.withSuffix("_" + counter));
+        SingleItemRecipeBuilder.stonecutting(Ingredient.of(input), RecipeCategory.DECORATIONS, output, 1).unlockedBy("has_journal", InventoryChangeTrigger.TriggerInstance.hasItems(ItemsRegistry.WORN_NOTEBOOK)).save(consumer, ResourceKey.create(Registries.RECIPE, location.withSuffix("_" + counter)));
         STONECUTTER_COUNTER.put(location, counter + 1);
     }
 
-    public ResourceLocation getRecipeId(ItemLike input) {
+    public Identifier getRecipeId(ItemLike input) {
         return getRecipeId(input, "", false);
     }
 
-    public ResourceLocation getRecipeId(ItemLike input, String prefix) {
+    public Identifier getRecipeId(ItemLike input, String prefix) {
         return getRecipeId(input, prefix, false);
     }
 
-    public ResourceLocation getRecipeId(ItemLike input, String prefix, boolean convert) {
-        ResourceLocation loc = RecipeBuilder.getDefaultRecipeId(input).withPrefix(prefix);
+    public Identifier getRecipeId(ItemLike input, String prefix, boolean convert) {
+        Identifier loc = BuiltInRegistries.ITEM.getKey(input.asItem()).withPrefix(prefix);
         return convert ? ArsAdditions.prefix(loc.getPath()) : loc;
     }
 }

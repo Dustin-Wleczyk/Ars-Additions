@@ -15,6 +15,6 @@ public class EnchantingWixieCauldron extends WixieCauldron {
 
     @Override
     public RenderShape getRenderShape(BlockState state) {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
+        return RenderShape.INVISIBLE;
     }
 }

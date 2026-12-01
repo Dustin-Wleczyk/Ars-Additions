@@ -5,7 +5,7 @@ import com.github.jarva.arsadditions.setup.registry.AddonRecipeRegistry;
 import com.hollingsworth.arsnouveau.api.registry.GenericRecipeRegistry;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
-import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeMap;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,9 +20,10 @@ public class SourceSpawnerRegistry extends GenericRecipeRegistry<RecipeInput, So
     public List<RecipeHolder<? extends SourceSpawnerRecipe>> DEFAULTS = new ArrayList<>();
 
     @Override
-    public void reload(RecipeManager manager) {
+    public void reload(RecipeMap map) {
         RECIPES.clear();
-        var recipes = manager.getAllRecipesFor(getType());
+        DEFAULTS.clear();
+        var recipes = map.byType(getType());
         for (RecipeHolder<? extends SourceSpawnerRecipe> recipe : recipes) {
             if (recipe.value().entity().isEmpty()) {
                 DEFAULTS.add(recipe);

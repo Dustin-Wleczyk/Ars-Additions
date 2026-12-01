@@ -6,6 +6,8 @@ import com.hollingsworth.arsnouveau.common.block.tile.SpellSensorTile;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -44,7 +46,7 @@ public class SpellSensorMemoryHandler extends MemoryHandler {
             return;
         }
 
-        sensor.loadCustomOnly(data, sensor.getLevel().registryAccess());
+        sensor.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, sensor.getLevel().registryAccess(), data));
         sensor.updateBlock();
     }
 
@@ -55,14 +57,14 @@ public class SpellSensorMemoryHandler extends MemoryHandler {
 
     @Override
     public void getTooltip(CompoundTag data, List<Component> tooltip) {
-        boolean isOnResolve = data.getBoolean("isOnResolve");
+        boolean isOnResolve = data.getBooleanOr("isOnResolve", false);
         tooltip.add(Component.translatable("memory_handler.ars_additions.detail",
             Component.translatable(isOnResolve
                 ? "memory_handler.ars_additions.spell_sensor.on_resolve"
                 : "memory_handler.ars_additions.spell_sensor.on_cast")
         ).withStyle(ChatFormatting.GRAY));
 
-        int outputStrength = data.getInt("outputStrength");
+        int outputStrength = data.getIntOr("outputStrength", 0);
         if (outputStrength > 0) {
             tooltip.add(Component.translatable("memory_handler.ars_additions.detail",
                 Component.translatable("memory_handler.ars_additions.spell_sensor.strength", outputStrength))

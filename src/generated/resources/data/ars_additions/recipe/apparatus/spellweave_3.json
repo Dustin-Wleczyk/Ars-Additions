@@ -3,30 +3,14 @@
   "enchantment": "ars_additions:spellweave",
   "level": 3,
   "pedestalItems": [
-    {
-      "tag": "c:ender_pearls"
-    },
-    {
-      "tag": "c:ender_pearls"
-    },
-    {
-      "item": "minecraft:chorus_fruit"
-    },
-    {
-      "item": "ars_nouveau:wilden_tribute"
-    },
-    {
-      "item": "minecraft:diamond_block"
-    },
-    {
-      "item": "minecraft:diamond_block"
-    },
-    {
-      "item": "minecraft:diamond_block"
-    },
-    {
-      "item": "minecraft:lapis_block"
-    }
+    "#c:ender_pearls",
+    "#c:ender_pearls",
+    "minecraft:chorus_fruit",
+    "ars_nouveau:wilden_tribute",
+    "minecraft:diamond_block",
+    "minecraft:diamond_block",
+    "minecraft:diamond_block",
+    "minecraft:lapis_block"
   ],
   "sourceCost": 30000
 }

@@ -1,28 +1,31 @@
 package com.github.jarva.arsadditions.server.storage;
 
+import com.github.jarva.arsadditions.ArsAdditions;
 import com.github.jarva.arsadditions.server.sync.SourceJarSync;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import com.mojang.serialization.Codec;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
-import org.jetbrains.annotations.NotNull;
+import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.world.level.storage.LevelResource;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
 public class EnderSourceData extends SavedData {
-    public HashMap<UUID, Integer> source = new HashMap<>();
+    private static final String FILE_NAME = "ender_source_data";
+    private static final Codec<EnderSourceData> CODEC = Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.INT)
+            .xmap(EnderSourceData::new, data -> data.source);
+    private static final SavedDataType<EnderSourceData> TYPE =
+            new SavedDataType<>(ArsAdditions.prefix(FILE_NAME), EnderSourceData::create, CODEC);
 
-    @Override
-    public @NotNull CompoundTag save(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider provider) {
-        for (Map.Entry<UUID, Integer> entry : source.entrySet()) {
-            UUID uuid = entry.getKey();
-            Integer source = entry.getValue();
+    public final HashMap<UUID, Integer> source = new HashMap<>();
 
-            if (uuid == null) continue;
+    public EnderSourceData() {}
 
-            tag.putInt(uuid.toString(), source);
-        }
-        return tag;
+    private EnderSourceData(Map<UUID, Integer> source) {
+        this.source.putAll(source);
     }
 
     public void update(UUID uuid, int source) {
@@ -34,18 +37,10 @@ public class EnderSourceData extends SavedData {
         return new EnderSourceData();
     }
 
-    public static EnderSourceData load(CompoundTag tag, HolderLookup.@NotNull Provider provider) {
-        EnderSourceData data = EnderSourceData.create();
-        List<UUID> uuids = tag.getAllKeys().stream().map(UUID::fromString).toList();
-        for (UUID uuid : uuids) {
-            if (uuid == null) continue;
-            data.source.put(uuid, tag.getInt(uuid.toString()));
-        }
-        return data;
-    }
-
     public static EnderSourceData getData(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(EnderSourceData::create, EnderSourceData::load), "ender_source_data");
+        var folder = server.getWorldPath(LevelResource.DATA);
+        return LegacyStorage.getOrImport(server.overworld(), server.getDataStorage(), TYPE, folder,
+                folder.resolve(FILE_NAME + ".dat"));
     }
 
     public static int getSource(MinecraftServer server, UUID uuid) {

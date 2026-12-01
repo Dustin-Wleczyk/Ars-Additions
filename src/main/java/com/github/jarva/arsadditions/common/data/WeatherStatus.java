@@ -1,9 +1,12 @@
 package com.github.jarva.arsadditions.common.data;
 
+import com.github.jarva.arsadditions.ArsAdditions;
 import com.github.jarva.arsadditions.setup.networking.SendLocalWeatherStatus;
 import com.github.jarva.arsadditions.setup.registry.AddonAttachmentRegistry;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,6 +22,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.event.level.ChunkDataEvent;
 import net.neoforged.neoforge.event.level.ChunkWatchEvent;
 import org.jetbrains.annotations.NotNull;
 
@@ -53,6 +57,19 @@ public enum WeatherStatus implements StringRepresentable {
     }
 
     @SubscribeEvent
+    public static void loadLegacyWeather(ChunkDataEvent.Load event) {
+        var attachments = event.getData().attachmentData();
+        if (attachments == null) return;
+        var legacy = attachments.get(ArsAdditions.prefix("local_weather_status").toString());
+        if (legacy instanceof StringTag) {
+            CODEC.parse(NbtOps.INSTANCE, legacy).result().ifPresent(status -> {
+                event.getChunk().setData(AddonAttachmentRegistry.LOCAL_WEATHER, status);
+                event.getChunk().markUnsaved();
+            });
+        }
+    }
+
+    @SubscribeEvent
     public static void sendChunkData(ChunkWatchEvent.Sent event) {
         ServerPlayer player = event.getPlayer();
         LevelChunk chunk = event.getChunk();
@@ -69,7 +86,7 @@ public enum WeatherStatus implements StringRepresentable {
     @SubscribeEvent
     public static void setWeatherStatus(ChunkWatchEvent.Watch event) {
         LevelChunk chunk = event.getChunk();
-        if (FMLEnvironment.production) {
+        if (FMLEnvironment.isProduction()) {
             chunk.setData(AddonAttachmentRegistry.LOCAL_WEATHER, WeatherStatus.NONE);
         };
 
@@ -92,12 +109,12 @@ public enum WeatherStatus implements StringRepresentable {
     }
 
     public static WeatherStatus getByBlockPos(LevelReader level, BlockPos blockPos) {
-        ChunkPos pos = new ChunkPos(blockPos);
+        ChunkPos pos = ChunkPos.containing(blockPos);
         return getByChunkPos(level, pos);
     }
 
     public static WeatherStatus getByChunkPos(LevelReader level, ChunkPos pos) {
-        ChunkAccess chunk = level.getChunk(pos.x, pos.z);
+        ChunkAccess chunk = level.getChunk(pos.x(), pos.z());
         return chunk.getExistingData(AddonAttachmentRegistry.LOCAL_WEATHER).orElse(WeatherStatus.NONE);
     }
 

@@ -6,7 +6,7 @@ import com.github.jarva.arsadditions.setup.registry.AddonDataComponentRegistry;
 import com.github.jarva.arsadditions.setup.registry.names.AddonGlyphNames;
 import com.github.jarva.arsadditions.common.item.data.mark.MarkData;
 import com.hollingsworth.arsnouveau.api.spell.*;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -69,7 +69,7 @@ public class MethodRecall extends AbstractCastMethod {
     }
 
     @Override
-    protected void addDefaultInvalidCombos(Set<ResourceLocation> defaults) {
+    protected void addDefaultInvalidCombos(Set<Identifier> defaults) {
         defaults.add(EffectMark.INSTANCE.getRegistryName());
     }
 

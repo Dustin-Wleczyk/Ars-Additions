@@ -20,7 +20,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.github.jarva.arsadditions.common.menu.WarpNexusInventory;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.List;
@@ -49,20 +49,20 @@ public record TeleportNexusPacket(BlockPos pos, int index) implements CustomPack
 
             if (player.blockPosition().distToCenterSqr(pos.getX(), pos.getY(), pos.getZ()) > Math.pow(player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE), 2)) return;
 
-            ItemStackHandler nexus = player.getData(AddonAttachmentRegistry.WARP_NEXUS_INVENTORY);
-            if (index < 0 || index >= nexus.getSlots()) return;
-            ItemStack scroll = nexus.getStackInSlot(index);
+            WarpNexusInventory nexus = player.getData(AddonAttachmentRegistry.WARP_NEXUS_INVENTORY);
+            if (index < 0 || index >= nexus.getContainerSize()) return;
+            ItemStack scroll = nexus.getItem(index);
             WarpScrollData data = scroll.getOrDefault(DataComponentRegistry.WARP_SCROLL, new WarpScrollData(null, null, null, true));
 
             if (be.getBlockState().getValue(WarpNexus.REQUIRES_SOURCE)) {
-                List<ISpecialSourceProvider> takePos = SourceUtil.takeSourceMultiple(pos, serverPlayer.serverLevel(), 5, 1000);
+                List<ISpecialSourceProvider> takePos = SourceUtil.takeSourceMultiple(pos, serverPlayer.level(), 5, 1000);
                 if (takePos != null) {
-                    TeleportUtil.teleport(serverPlayer.serverLevel(), data, player);
+                    TeleportUtil.teleport(serverPlayer.level(), data, player);
                 } else {
                     PortUtil.sendMessageNoSpam(player, Component.translatable("ars_nouveau.apparatus.nomana"));
                 }
             } else {
-                TeleportUtil.teleport(serverPlayer.serverLevel(), data, player);
+                TeleportUtil.teleport(serverPlayer.level(), data, player);
             }
         });
     }

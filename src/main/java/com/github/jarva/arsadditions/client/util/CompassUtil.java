@@ -1,20 +1,25 @@
 package com.github.jarva.arsadditions.client.util;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.item.CompassItemPropertyFunction;
-import net.minecraft.core.GlobalPos;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ItemOwner;
+import net.minecraft.client.renderer.item.properties.numeric.CompassAngle;
+import net.minecraft.client.renderer.item.properties.numeric.CompassAngleState;
+import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.LodestoneTracker;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Optional;
+public class CompassUtil implements RangeSelectItemModelProperty {
+    public static final MapCodec<CompassUtil> CODEC = MapCodec.unit(CompassUtil::new);
+    private final CompassAngle angle = new CompassAngle(true, CompassAngleState.CompassTarget.LODESTONE);
 
-public class CompassUtil implements CompassItemPropertyFunction.CompassTarget {
-    @Nullable
     @Override
-    public GlobalPos getPos(ClientLevel level, ItemStack stack, Entity entity) {
-        return stack.getOrDefault(DataComponents.LODESTONE_TRACKER, new LodestoneTracker(Optional.empty(), false)).target().orElse(null);
+    public float get(ItemStack stack, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed) {
+        return angle.get(stack, level, owner, seed);
+    }
+
+    @Override
+    public MapCodec<CompassUtil> type() {
+        return CODEC;
     }
 }

@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "ars_additions:item/warp_nexus",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

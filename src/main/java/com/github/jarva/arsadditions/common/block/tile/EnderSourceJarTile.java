@@ -6,10 +6,11 @@ import com.github.jarva.arsadditions.server.storage.EnderSourceData;
 import com.hollingsworth.arsnouveau.common.block.ITickable;
 import com.hollingsworth.arsnouveau.common.block.tile.SourceJarTile;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.List;
 import java.util.UUID;
@@ -35,7 +36,7 @@ public class EnderSourceJarTile extends SourceJarTile implements ITickable {
     @Override
     public void tick() {
         if (level == null) return;
-        if (level.isClientSide) return;
+        if (level.isClientSide()) return;
 
         if (level.getGameTime() % 20 == 0 && !registered && getOwner() != null) {
             int source = EnderSourceData.getSource(level.getServer(), getOwner());
@@ -46,24 +47,22 @@ public class EnderSourceJarTile extends SourceJarTile implements ITickable {
     }
 
     @Override
-    public void saveAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
-        super.saveAdditional(tag, pRegistries);
+    public void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
         if (getOwner() != null) {
-            tag.putUUID(OWNER_UUID_TAG, getOwner());
+            output.store(OWNER_UUID_TAG, UUIDUtil.CODEC, getOwner());
         }
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
-        if (tag.hasUUID(OWNER_UUID_TAG)) {
-            this.setOwner(tag.getUUID(OWNER_UUID_TAG));
-        }
-        super.loadAdditional(tag, pRegistries);
+    protected void loadAdditional(ValueInput input) {
+        input.read(OWNER_UUID_TAG, UUIDUtil.CODEC).ifPresent(this::setOwner);
+        super.loadAdditional(input);
     }
 
     @Override
     public int getSource() {
-        if (getLevel() != null && !getLevel().isClientSide && getOwner() != null) {
+        if (getLevel() != null && !getLevel().isClientSide() && getOwner() != null) {
             EnderSourceData.getSource(getLevel().getServer(), getOwner());
         }
         return super.getSource();
@@ -71,7 +70,7 @@ public class EnderSourceJarTile extends SourceJarTile implements ITickable {
 
     @Override
     public int setSource(int source) {
-        if (getLevel() != null && !getLevel().isClientSide && getOwner() != null) {
+        if (getLevel() != null && !getLevel().isClientSide() && getOwner() != null) {
             EnderSourceData.setSource(getLevel().getServer(), getOwner(), source);
         }
         return super.setSource(source);
